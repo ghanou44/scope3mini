@@ -12,7 +12,6 @@ export default function ContactPage() {
         </p>
 
         <div className="space-y-6">
-
           <div>
             <h2 className="font-semibold text-green-400">
               Email
@@ -40,7 +39,6 @@ export default function ContactPage() {
               @ghanou44
             </a>
           </div>
-
         </div>
       </div>
     </main>
