@@ -39,7 +39,14 @@ const transportEmission =
   transportFactor;
 
 const totalEmission = materialEmission + transportEmission;
+console.log("Material:", material);
+console.log("Transport:", transport);
 
+console.log("Material Factor:", materialFactor);
+console.log("Transport Factor:", transportFactor);
+
+console.log(materialFactors);
+console.log(transportFactors);
 const prompt = `
 You are a sustainability expert.
 
@@ -73,6 +80,17 @@ D  : >0.80
 
 Return ONLY valid JSON.
 
+Return ONLY valid JSON.
+
+Requirements:
+- assessment must be plain text.
+- recommendations must be an array of SHORT plain text strings.
+- DO NOT use Markdown.
+- DO NOT use **bold**.
+- DO NOT use bullet symbols.
+- DO NOT use numbering.
+- Each recommendation should be one simple sentence.
+
 Example:
 
 {
@@ -81,18 +99,45 @@ Example:
   "industry":"Food",
   "employees":120,
   "rating":"A+",
-  "assessment":"One professional paragraph...",
+  "assessment":"The packaging has a relatively low carbon footprint with opportunities for further improvement.",
   "recommendations":[
-    "Recommendation 1",
-    "Recommendation 2",
-    "Recommendation 3",
-    "Recommendation 4",
-    "Recommendation 5"
+    "Use recycled steel to reduce material emissions.",
+    "Reduce packaging weight where possible.",
+    "Increase recycled content in packaging.",
+    "Optimize transport routes.",
+    "Review packaging design every year."
   ]
 }
 
 Do not wrap the JSON in markdown.
-Do not write anything before or after it.
+Recommendations must be returned as a JSON array of strings.
+
+Each item must contain ONLY plain text.
+
+Forbidden characters:
+*
+#
+•
+-
+1.
+
+Do not use bold.
+Do not use markdown.
+Do not use bullet points.
+Do not use numbering.
+Do not start any recommendation with symbols.
+
+Example:
+
+"recommendations": [
+  "Reduce packaging weight by using thinner steel.",
+  "Increase recycled steel content.",
+  "Optimize transport routes.",
+  "Source materials closer to production.",
+  "Conduct a life cycle assessment."
+]
+
+Return ONLY valid JSON.
 `;
 
    const response = await ai.models.generateContent({

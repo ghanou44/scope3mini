@@ -12,6 +12,8 @@ import {
 } from "chart.js";
 import { Pie } from "react-chartjs-2";
 import ChartDataLabels from "chartjs-plugin-datalabels";
+import { useUser, SignInButton } from "@clerk/nextjs";
+import { generateReport } from "@/lib/generateReport";
 
 ChartJS.register(
   ArcElement,
@@ -74,6 +76,7 @@ const [report, setReport] = useState<any>(null);
 const [totalEmission, setTotalEmission] = useState("");
 const [materialEmission, setMaterialEmission] = useState("");
 const [transportEmission, setTransportEmission] = useState("");
+const { isSignedIn } = useUser();
 const packagingPercentage =
   Number(totalEmission) > 0
     ? ((Number(materialEmission) / Number(totalEmission)) * 100).toFixed(1)
@@ -290,8 +293,8 @@ const getCarbonRating = (emission: number) => {
 
 const carbonRating = getCarbonRating(Number(totalEmission));
   return (
-    <main className="min-h-screen bg-slate-900">
-
+    <main className="relative min-h-screen overflow-hidden bg-slate-900 text-white">
+<div className="grid-bg" />
   <Navbar />
 
   {/* Everything else */}
@@ -809,21 +812,103 @@ We manufacture office furniture, employ 25 people, and deliver products across F
   </h3>
 
   <ul className="space-y-3">
-    {report?.recommendations?.map((item: string, index: number) => (
-      <li
-        key={index}
-        className="flex items-start gap-3 bg-slate-700 rounded-xl p-4"
-      >
-        <span className="text-green-400 text-xl">✔</span>
+  {report?.recommendations?.map((item: string, index: number) => (
+    <li
+      key={index}
+      className="flex items-start gap-3 bg-slate-700 rounded-xl p-4"
+    >
+      <span className="text-green-400 text-xl">✓</span>
 
-        <span className="text-gray-300">
-          {item}
-        </span>
-      </li>
-    ))}
-  </ul>
+      <span className="text-gray-300">
+        {item.replace(/\*\*/g, "")}
+      </span>
+    </li>
+  ))}
+</ul>
 </div>
     </div>
+    <div className="mt-10 rounded-2xl border border-yellow-500 bg-slate-900 p-8 text-center">
+
+  <h2 className="text-3xl font-bold text-white mb-4">
+    📄 Professional Carbon Footprint Report
+  </h2>
+
+  <p className="text-gray-400 max-w-xl mx-auto mb-8">
+    Download a professionally formatted PDF report with your company branding,
+    emissions breakdown, sustainability assessment, recommendations and a
+    shareable verification page.
+  </p>
+
+  <div className="bg-slate-800 rounded-xl p-6 mb-8">
+
+    <div className="flex justify-between py-2 border-b border-slate-700">
+      <span>Professional PDF Report</span>
+      <span>✅</span>
+    </div>
+
+    <div className="flex justify-between py-2 border-b border-slate-700">
+      <span>Company Branding</span>
+      <span>✅</span>
+    </div>
+
+    <div className="flex justify-between py-2 border-b border-slate-700">
+      <span>AI Sustainability Analysis</span>
+      <span>✅</span>
+    </div>
+
+    <div className="flex justify-between py-2 border-b border-slate-700">
+      <span>Shareable Report Link</span>
+      <span>✅</span>
+    </div>
+
+    <div className="flex justify-between py-2">
+      <span>Official Scope3 Mini Certificate</span>
+      <span>✅</span>
+    </div>
+
+  </div>
+
+ {isSignedIn ? (
+  <>
+    <button
+  onClick={() =>
+    generateReport({
+      company: companyName,
+      industry,
+      country,
+      product: description,
+      totalEmission,
+      materialEmission,
+      transportEmission,
+      recommendations: report?.recommendations ?? [],
+    })
+  }
+  className="bg-green-600 hover:bg-green-700 px-8 py-4 rounded-xl font-bold text-lg transition"
+>
+  Download Professional Report
+</button>
+
+    <p className="text-gray-500 text-sm mt-4">
+      You're signed in and can unlock the professional report.
+    </p>
+  </>
+) : (
+  <>
+    <SignInButton mode="modal">
+      <button
+        className="bg-green-600 hover:bg-green-700 px-8 py-4 rounded-xl font-bold text-lg transition"
+      >
+        Sign in to Unlock Report
+      </button>
+    </SignInButton>
+
+    <p className="text-gray-500 text-sm mt-4">
+      Create an account to download your professional report.
+    </p>
+  </>
+)}
+
+</div>
       </div>
 
       <div className="mt-8 border-t border-slate-700 pt-6 text-center text-gray-400 text-sm">
