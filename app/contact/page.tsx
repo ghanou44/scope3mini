@@ -1,14 +1,15 @@
 import Link from "next/link";
+import Background from "@/components/Background";
+import Navbar from "@/components/Navbar";
 export default function ContactPage() {
   return (
-    <main className="min-h-screen bg-slate-950 text-white flex items-center justify-center px-6">
-      <div className="max-w-xl w-full bg-slate-900 rounded-2xl shadow-xl p-8">
-        <Link
-  href="/"
-  className="inline-flex items-center gap-2 text-gray-400 hover:text-white transition mb-6"
->
-  ← Back to Home
-</Link>
+    <main className="relative min-h-screen pt-32">
+       <Navbar />
+  <Background />
+
+  <div className="relative z-10 flex justify-center px-6">
+    <div className="max-w-xl w-full bg-slate-900 rounded-2xl shadow-xl p-8">
+        
         <h1 className="text-4xl font-bold mb-4">
   Contact Us
     </h1>
@@ -64,7 +65,7 @@ We're always happy to hear from you.
   </p>
 </div>
         </div>
-         
+         </div>
     </main>
   );
 }

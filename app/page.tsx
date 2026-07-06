@@ -1,62 +1,66 @@
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
+import Background from "@/components/Background";
 
 export default function Home() {
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#050816] text-white">
-      <div className="absolute inset-0 -z-10 overflow-hidden">
-        <div
-  className="absolute inset-0"
-  style={{
-    background:
-  "radial-gradient(circle at 50% 35%, rgba(34,197,94,0.18), transparent 50%)",
-  }}
-></div>
-        <div className="absolute left-1/2 top-24 h-[700px] w-[1100px] -translate-x-1/2 rounded-full bg-gradient-to-r from-green-500/20 via-cyan-400/15 to-blue-500/20 blur-[180px] animate-pulse"></div>
-        <div className="absolute left-1/2 top-40 h-[500px] w-[900px] -translate-x-1/2 rounded-full bg-gradient-to-r from-green-500/10 via-cyan-400/10 to-blue-500/10 blur-[140px]" />
-  <div className="absolute top-[-150px] left-[-150px] h-[450px] w-[450px] rounded-full bg-green-500/20 blur-[120px] animate-pulse"></div>
-  <div className="absolute bottom-[-180px] right-[-180px] h-[500px] w-[500px] rounded-full bg-blue-500/20 blur-[120px] animate-pulse"></div>
-<div className="absolute top-[120px] left-[12%] h-2 w-2 rounded-full bg-green-400 opacity-70 animate-pulse"></div>
+   <main className="relative min-h-screen overflow-hidden">
+  <Background />
+  <Navbar />
+<section className="relative z-10 max-w-7xl mx-auto px-6 pt-40 pb-40 text-center">
+<div className="absolute inset-0 pointer-events-none">
+  <div className="absolute left-1/2 top-44 -translate-x-1/2 w-[700px] h-[700px] rounded-full bg-green-500/10 blur-[180px]" />
+</div>
 
-<div className="absolute top-[260px] right-[18%] h-1.5 w-1.5 rounded-full bg-cyan-400 opacity-60 animate-pulse"></div>
+<div className="inline-flex items-center gap-2 rounded-full border border-green-500/30 bg-green-500/10 px-5 py-2 mb-10 backdrop-blur-md"></div>
 
-<div className="absolute top-[520px] left-[22%] h-2 w-2 rounded-full bg-blue-400 opacity-70 animate-pulse"></div>
-
-<div className="absolute top-[680px] right-[30%] h-1.5 w-1.5 rounded-full bg-green-300 opacity-60 animate-pulse"></div>
-
-<div className="absolute top-[900px] left-[70%] h-2 w-2 rounded-full bg-cyan-300 opacity-70 animate-pulse"></div>
-  <div className="grid-bg"></div>
-    </div>
-      <Navbar />
-
-      <section className="max-w-6xl mx-auto px-6 pt-40 pb-24 text-center">
-<div className="inline-flex items-center gap-2 rounded-full border border-green-500/30 bg-green-500/10 px-5 py-2 mb-8 backdrop-blur-md">
-  <span>✨</span>
+<span>✨</span>
   <span className="text-green-300 font-medium">
     AI-Powered Sustainability
   </span>
-</div>
-        <h1 className="text-6xl font-extrabold mb-6">
-          🌍 Scope3 Mini
-        </h1>
 
-        <p className="text-2xl md:text-3xl text-green-400 font-semibold mb-6">
+       <h1 className="text-5xl md:text-7xl font-extrabold leading-tight mb-12">
+
+   <span className="flex justify-center items-center gap-4">
+
+  <div className="relative">
+
+    <div className="absolute inset-0 bg-green-400/30 blur-3xl rounded-full">
+    </div>
+
+    <span className="relative text-7xl">
+      🌍
+    </span>
+
+  </div>
+
+  Scope3
+
+</span>
+
+  <span className="block mt-3 bg-gradient-to-r from-green-400 via-emerald-300 to-cyan-300 bg-clip-text text-transparent">
+    Mini
+  </span>
+
+</h1>
+
+        <p className="text-2xl md:text-4xl font-bold leading-tight text-green-400 max-w-6xl mx-auto mb-12">
   Professional Carbon Footprint Assessments for Physical & Digital Products
 </p>
 
-       <p className="text-gray-300 max-w-4xl mx-auto mb-12 text-xl leading-8">
+      <p className="text-slate-300 leading-9 max-w-4xl max-w-3xl mx-auto text-xl leading-9 mb-16">
   Measure, understand and reduce your product's environmental impact with
   professional carbon footprint assessments, intelligent sustainability
   insights and export-ready reports for customers, partners and compliance.
 </p>
 
-       <div className="flex flex-col sm:flex-row justify-center gap-4">
+       <div className="flex flex-col sm:flex-row justify-center gap-6">
 
   <Link
     href="/assessment"
-    className="bg-green-500 hover:bg-green-600 text-white font-bold px-8 py-4 rounded-xl text-lg transition shadow-lg hover:scale-105"
+    className="group relative overflow-hidden rounded-xl bg-gradient-to-r from-green-500 to-emerald-500 px-8 py-4 text-lg font-bold text-white shadow-xl transition-all duration-300 hover:scale-105 hover:shadow-green-500/40"
   >
-    🚀 Start Free Assessment
+    🚀 Start Free Assessment →
   </Link>
 
   <a
@@ -67,25 +71,51 @@ export default function Home() {
   </a>
 
 </div>
+<div className="mt-12">
+
+  <p className="text-sm uppercase tracking-[0.3em] text-gray-500 mb-6">
+    Trusted Technologies
+  </p>
+
+  <div className="flex flex-wrap justify-center gap-4">
+
+    <div className="rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-gray-300 backdrop-blur transition-all duration-300 hover:scale-105 hover:border-green-400 hover:text-green-400">
+      🌍 ISO 14067
+    </div>
+
+    <div className="rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-gray-300 backdrop-blur transition-all duration-300 hover:scale-105 hover:border-green-400 hover:text-green-400">
+      ♻️ GHG Protocol
+    </div>
+
+    <div className="rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-gray-300 backdrop-blur transition-all duration-300 hover:scale-105 hover:border-green-400 hover:text-green-400">
+      🤖 AI Powered
+    </div>
+
+    <div className="rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-gray-300 backdrop-blur transition-all duration-300 hover:scale-105 hover:border-green-400 hover:text-green-400">
+      📄 Export Ready
+    </div>
+
+  </div>
+
+</div>
 <div className="mt-20 max-w-5xl mx-auto">
 
- <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl shadow-[0_0_60px_rgba(34,197,94,0.08)] overflow-hidden">
-
+ <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl shadow-[0_0_60px_rgba(...)] transition-all duration-300 hover:scale-[1.01] hover:shadow-[0_0_80px_rgba(34,197,94,0.25)]">
     <div className="flex justify-between items-center px-6 py-4 border-b border-slate-700">
 
-      <h3 className="text-xl font-bold">
-        🌍 Scope3 Mini Dashboard
-      </h3>
+     <h3 className="text-xl font-bold text-white flex items-center gap-2">
+  🌍 Scope3 Mini Dashboard
+</h3>
 
-      <span className="bg-green-500/20 text-green-400 px-4 py-1 rounded-full text-sm font-semibold">
-        Live Preview
+    <span className="flex items-center gap-2 bg-green-500/20 border border-green-500/30 text-green-300 px-4 py-1 rounded-full text-sm font-semibold">
+        🟢 Live Preview
       </span>
 
     </div>
 
     <div className="grid md:grid-cols-2 gap-8 p-8">
 
-      <div>
+      <div className="flex flex-col justify-center">
 
         <div className="mb-8">
 
@@ -93,7 +123,7 @@ export default function Home() {
             Carbon Rating
           </p>
 
-          <h2 className="text-5xl font-bold text-green-400">
+         <h2 className="text-7xl font-extrabold text-green-400 tracking-tight">
             A+
           </h2>
 
@@ -105,7 +135,7 @@ export default function Home() {
             Total Emissions
           </p>
 
-          <h2 className="text-4xl font-bold">
+          <h2 className="text-5xl font-extrabold text-white">
             0.42 kg CO₂e
           </h2>
 
@@ -135,80 +165,102 @@ export default function Home() {
 
       </div>
 
-      <div className="bg-white/5 backdrop-blur-md rounded-2xl p-6 flex items-center justify-center border border-white/10">
+      <div className="bg-white/5 backdrop-blur-md rounded-2xl p-6 border border-white/10">
 
-        <div className="text-center">
+  <div className="flex justify-between mb-6">
+    <span className="text-gray-400">Packaging</span>
+    <span className="text-green-400">0.30 kg</span>
+  </div>
 
-          <div className="text-7xl mb-4">
-            📈
-          </div>
+  <div className="h-3 bg-slate-700 rounded-full overflow-hidden mb-6">
+    <div className="h-full w-[72%] bg-green-500 rounded-full"></div>
+  </div>
 
-          <h3 className="text-2xl font-bold mb-2">
-            Emissions Dashboard
-          </h3>
+  <div className="flex justify-between mb-6">
+    <span className="text-gray-400">Transport</span>
+    <span className="text-blue-400">0.12 kg</span>
+  </div>
 
-          <p className="text-gray-400">
-            Interactive charts and AI sustainability insights
-          </p>
+  <div className="h-3 bg-slate-700 rounded-full overflow-hidden mb-8">
+    <div className="h-full w-[28%] bg-blue-500 rounded-full"></div>
+  </div>
 
-        </div>
+  <div className="rounded-2xl border border-cyan-500/20 bg-gradient-to-br from-slate-900 to-slate-800 p-6 shadow-xl">
+    <p className="text-green-400 font-semibold mb-2">
+     💡 AI Sustainability Insight
+    </p>
 
-      </div>
+    <p className="text-sm leading-7 text-slate-300">
+      Packaging contributes the majority of your product's carbon footprint. Switching to recycled cardboard could reduce overall emissions by approximately 18%.
+    </p>
+  </div>
+
+   </div>
 
     </div>
 
   </div>
 
 </div>
-<div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-5xl mx-auto mt-20 mb-20">
 
-  <div>
-    <h3 className="text-5xl font-bold text-green-400">
-  &lt;10s
-</h3>
+<div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-6xl mx-auto mt-14">
 
-<p className="text-gray-400 mt-2">
-  Average Assessment
-</p>
+  <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-10 text-center transition-all duration-300 hover:-translate-y-2 hover:border-green-400/40 hover:shadow-[0_20px_60px_rgba(34,197,94,.2)]">
+    <div className="text-5xl mb-6">⚡</div>
+
+    <h3 className="text-2xl font-bold text-white mb-3">
+      Fast Assessment
+    </h3>
+
+    <p className="text-gray-400 leading-7">
+      Complete a professional carbon footprint analysis in under 10 seconds.
+    </p>
   </div>
 
-  <div>
-    <h3 className="text-5xl font-bold text-green-400">
-  AI
-</h3>
+  <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-10 text-center transition-all duration-300 hover:-translate-y-2 hover:border-green-400/40 hover:shadow-[0_20px_60px_rgba(34,197,94,.2)]">
+    <div className="text-5xl mb-6">🌍</div>
 
-<p className="text-gray-400 mt-2">
-  Sustainability Insights
-</p>
+    <p className="text-gray-400 text-sm">
+      Carbon Rating
+    </p>
+
+    <h3 className="text-2xl font-bold text-green-400 mt-2">
+      A+
+    </h3>
   </div>
 
-  <div>
-    <h3 className="text-5xl font-bold text-green-400">
-  PDF
-</h3>
+  <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-10 text-center transition-all duration-300 hover:-translate-y-2 hover:border-green-400/40 hover:shadow-[0_20px_60px_rgba(34,197,94,.2)]">
+    <div className="text-5xl mb-6">♻️</div>
 
-<p className="text-gray-400 mt-2">
-  Export Ready
-</p>
+    <p className="text-gray-400 text-sm">
+      Reduction Potential
+    </p>
+
+    <h3 className="text-2xl font-bold text-green-400 mt-2">
+      18%
+    </h3>
   </div>
 
-  <div>
-   <h3 className="text-5xl font-bold text-green-400">
-  24/7
-</h3>
+  <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-10 text-center transition-all duration-300 hover:-translate-y-2 hover:border-green-400/40 hover:shadow-[0_20px_60px_rgba(34,197,94,.2)]">
+    <div className="text-5xl mb-6">📄</div>
 
-<p className="text-gray-400 mt-2">
-  Available
-</p>
+    <p className="text-gray-400 text-sm">
+      Export Ready
+    </p>
+
+    <h3 className="text-2xl font-bold text-white mt-2">
+      PDF
+    </h3>
   </div>
 
 </div>
+
         <div
   id="features"
   className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mt-20"
 >
 
-  <div className="bg-slate-800 rounded-xl p-6 shadow-lg hover:scale-105 transition">
+  <div className="bg-slate-800 rounded-xl p-6 shadow-lg transition-all duration-300 hover:-translate-y-2 hover:shadow-green-500/20 hover:border hover:border-green-400/30">
    <div className="text-4xl mb-4">🌍</div>
 
 <h3 className="text-xl font-bold text-white mb-2">
@@ -220,7 +272,7 @@ export default function Home() {
 </p>
   </div>
 
-  <div className="bg-slate-800 rounded-xl p-6 shadow-lg hover:scale-105 transition">
+  <div className="bg-slate-800 rounded-xl p-6 shadow-lg transition-all duration-300 hover:-translate-y-2 hover:shadow-green-500/20 hover:border hover:border-green-400/30">
    <div className="text-4xl mb-4">📦</div>
 
 <h3 className="text-xl font-bold text-white mb-2">
@@ -232,7 +284,7 @@ export default function Home() {
 </p>
   </div>
 
-  <div className="bg-slate-800 rounded-xl p-6 shadow-lg hover:scale-105 transition">
+  <div className="bg-slate-800 rounded-xl p-6 shadow-lg transition-all duration-300 hover:-translate-y-2 hover:shadow-green-500/20 hover:border hover:border-green-400/30">
     <div className="text-4xl mb-4">💻</div>
 
 <h3 className="text-xl font-bold text-white mb-2">
@@ -243,7 +295,7 @@ export default function Home() {
   Assess the environmental impact of SaaS platforms, websites and digital services.
 </p>
   </div>
-  <div className="bg-slate-800 rounded-xl p-6 shadow-lg hover:scale-105 transition">
+  <div className="bg-slate-800 rounded-xl p-6 shadow-lg transition-all duration-300 hover:-translate-y-2 hover:shadow-green-500/20 hover:border hover:border-green-400/30">
   <div className="text-4xl mb-4">📄</div>
 
 <h3 className="text-xl font-bold text-white mb-2">
@@ -319,7 +371,7 @@ export default function Home() {
   </div>
 
 </section>
-      </section>
+     
       <section className="py-28 text-center">
 
   <h2 className="text-5xl font-bold mb-6">
@@ -363,7 +415,7 @@ export default function Home() {
   </p>
 
 </footer>
-
+</section>
     </main>
   );
 }

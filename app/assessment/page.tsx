@@ -14,13 +14,14 @@ import { Pie } from "react-chartjs-2";
 import ChartDataLabels from "chartjs-plugin-datalabels";
 import { useUser, SignInButton } from "@clerk/nextjs";
 import { generateReport } from "@/lib/generateReport";
+import Background from "@/components/Background";
+import EmissionChart from "@/components/EmissionChart";
 
 ChartJS.register(
   ArcElement,
   Tooltip,
   Legend,
   Title,
-  ChartDataLabels
 );
 
 const industryOptions = [
@@ -61,6 +62,7 @@ const transportOptions = [
 ];
 export default function Home() {
   const [companyName, setCompanyName] = useState("");
+  const [productName, setProductName] = useState("");
 const [industry, setIndustry] = useState("");
 const [employees, setEmployees] = useState("");
 const [description, setDescription] = useState("");
@@ -89,6 +91,7 @@ const transportPercentage =
 const [loading, setLoading] = useState(false);
 const [errors, setErrors] = useState({
   companyName: "",
+  productName: "",
   country: "",
   industry: "",
   employees: "",
@@ -101,6 +104,7 @@ const [errors, setErrors] = useState({
   async function handleClick() {
   const newErrors = {
     companyName: "",
+    productName: "",
     country: "",
     industry: "",
     employees: "",
@@ -114,6 +118,9 @@ const [errors, setErrors] = useState({
   // Validation
   if (!companyName.trim())
     newErrors.companyName = "Company name is required.";
+
+  if (!productName.trim())
+  newErrors.productName = "Product name is required.";
 
   if (!country.trim())
     newErrors.country = "Country is required.";
@@ -206,12 +213,17 @@ setTransportEmission(data.transportEmission);
     },
   }),
 
-  menu: (base: any) => ({
-    ...base,
-    borderRadius: 12,
-    overflow: "hidden",
-    zIndex: 9999,
-  }),
+ menu: (base: any) => ({
+  ...base,
+  borderRadius: 12,
+  overflow: "hidden",
+  zIndex: 9999,
+  position: "absolute",
+}),
+menuPortal: (base: any) => ({
+  ...base,
+  zIndex: 99999,
+}),
 
   option: (base: any, state: any) => ({
     ...base,
@@ -293,13 +305,15 @@ const getCarbonRating = (emission: number) => {
 
 const carbonRating = getCarbonRating(Number(totalEmission));
   return (
-    <main className="relative min-h-screen overflow-hidden bg-slate-900 text-white">
-<div className="grid-bg" />
-  <Navbar />
+    <main className="relative min-h-screen pt-32">
+  <Background />
 
-  {/* Everything else */}
+  <div className="relative z-10">
 
-      <div className="max-w-5xl mx-auto px-6 py-10">
+   
+
+    <Navbar />
+      <div className="max-w-5xl mx-auto px-6 pt-40 pb-16">
 
         <h1 className="text-6xl font-bold text-white mb-4">
           Scope3 Mini
@@ -314,7 +328,7 @@ const carbonRating = getCarbonRating(Number(totalEmission));
   Estimate CO₂ emissions using packaging materials and transport data.
 </p>
 
-        <div className="bg-slate-800 rounded-xl p-6 shadow-lg mb-6">
+        <div className="rounded-3xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-8 shadow-2xl mb-8">
   <h2 className="text-xl font-bold text-white mb-5">
     🏢 Company Information
 Basic information about your business.
@@ -329,9 +343,27 @@ Basic information about your business.
     onChange={(e) => setCompanyName(e.target.value)}
     className="w-full p-4 rounded-lg bg-slate-100 text-black mb-4"
 />
+
 {errors.companyName && (
   <p className="text-red-500 text-sm text-left mt-1 mb-3">
     {errors.companyName}
+  </p>
+
+)}
+<label className="block text-left text-white font-medium mb-2">
+  Product Name
+</label>
+
+<input
+  type="text"
+  placeholder="Product Name"
+  value={productName}
+  onChange={(e) => setProductName(e.target.value)}
+  className="w-full p-4 rounded-lg bg-slate-100 text-black mb-4"
+/>
+{errors.productName && (
+  <p className="text-red-500 text-sm text-left mt-1 mb-3">
+    {errors.productName}
   </p>
 )}
 <label className="block text-left text-white font-medium mb-2">
@@ -399,6 +431,7 @@ value={countriesList.find(c => c.value === country)}
 
 <Select
  instanceId="industry-select"
+menuPortalTarget={typeof window !== "undefined" ? document.body : null}
   options={[
     { value: "Cosmetics", label: "Cosmetics" },
     { value: "Food & Beverage", label: "Food & Beverage" },
@@ -446,7 +479,7 @@ value={countriesList.find(c => c.value === country)}
   </p>
 )}
 </div>
-<div className="bg-slate-800 rounded-xl p-6 shadow-lg mb-6">
+<div className="rounded-3xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-8 shadow-2xl mb-8">
   <h2 className="text-xl font-bold text-white mb-5">
   📦 Product Information
 </h2>
@@ -455,7 +488,17 @@ value={countriesList.find(c => c.value === country)}
 </label>
 
 <Select
- instanceId="industry-select"
+  instanceId="industry-select"
+  menuPortalTarget={
+    typeof document !== "undefined" ? document.body : undefined
+  }
+  styles={{
+    ...selectStyles,
+    menuPortal: (base) => ({
+      ...base,
+      zIndex: 9999,
+    }),
+  }}
   options={[
     { value: "Glass", label: "Glass" },
     { value: "PET Plastic", label: "PET Plastic" },
@@ -474,9 +517,7 @@ value={countriesList.find(c => c.value === country)}
   }
   onChange={(selected) => setMaterial(selected?.value || "")}
   placeholder="Select Packaging Material"
-  styles={selectStyles}
 />
-
 {errors.material && (
   <p className="text-red-500 text-sm mb-3">
     {errors.material}
@@ -502,7 +543,7 @@ value={countriesList.find(c => c.value === country)}
 )}
   
 </div>
-<div className="bg-slate-800 rounded-xl p-6 shadow-lg mb-6">
+<div className="rounded-3xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-8 shadow-2xl mb-8">
   <h2 className="text-xl font-bold text-white mb-2">
     🚚 Transportation
 Shipping method and distance.
@@ -513,6 +554,9 @@ Shipping method and distance.
   </p>
  <Select
   instanceId="industry-select"
+  menuPortalTarget={
+  typeof document !== "undefined" ? document.body : undefined
+}
   options={[
     { value: "Truck", label: "🚚 Truck" },
     { value: "Ship", label: "🚢 Ship" },
@@ -550,7 +594,7 @@ Shipping method and distance.
   placeholder="Transport Distance (km)"
   value={distance}
   onChange={(e) => setDistance(e.target.value)}
-  className="w-full p-4 rounded-lg bg-slate-100 text-black mb-4"
+className="w-full p-4 rounded-lg bg-slate-100 text-black mb-4"
 />
 {errors.distance && (
   <p className="text-red-500 text-sm text-left mt-1 mb-3">
@@ -558,15 +602,15 @@ Shipping method and distance.
   </p>
 )}
 </div>
-<div className="bg-slate-800 rounded-xl p-6 shadow-lg mb-6">
+<div className="rounded-3xl border border-white/10 bg-slate-900/60 backdrop-blur-xl p-8 shadow-2xl mb-8">
   <h2 className="text-xl font-bold text-white mb-2">
    📝 Additional Information
 Anything else we should know.
   </h2>
 
-  <p className="text-gray-400 text-sm mb-5">
-    Add any additional information that could affect sustainability.
-  </p>
+ <p className="text-gray-400 text-sm mb-5">
+  Describe your product and add any additional information that could affect its sustainability.
+</p>
   <textarea
 
   placeholder={`Describe your company's activities...
@@ -584,9 +628,7 @@ We manufacture office furniture, employ 25 people, and deliver products across F
 )}
 </div>
 
-  <p className="text-gray-400 text-sm mb-5">
-    Describe the product you're analyzing.
-  </p>
+  
 
         <button
   onClick={handleClick}
@@ -621,6 +663,7 @@ We manufacture office furniture, employ 25 people, and deliver products across F
 
   return (
     <div className="mt-8 rounded-xl bg-slate-800 p-6 text-white shadow-lg">
+    
 
      <div className="text-center mb-12">
   <div className="text-6xl mb-4">🌍</div>
@@ -673,7 +716,7 @@ We manufacture office furniture, employ 25 people, and deliver products across F
   </p>
 
   <p className="text-4xl font-bold text-green-400">
-    {totalEmission} kg CO₂e
+    {totalEmission} kg CO2e
   </p>
 <div className="mt-8 max-w-md mx-auto bg-gradient-to-r from-slate-700 to-slate-800 rounded-2xl p-6 shadow-2xl border border-slate-600">
   <p className="text-gray-400 uppercase tracking-[4px] text-sm">
@@ -728,25 +771,11 @@ We manufacture office furniture, employ 25 people, and deliver products across F
     </h3>
 
     <div className="max-w-xs mx-auto">
- <Pie
-  data={pieData}
-  options={{
-    plugins: {
-      legend: {
-        labels: {
-          color: "white",
-        },
-      },
-      datalabels: {
-        color: "#fff",
-        formatter: (value: number) => `${value.toFixed(3)} kg`,
-        font: {
-          weight: "bold",
-          size: 14,
-        },
-      },
-    },
-  }}
+
+<EmissionChart
+  materialEmission={Number(materialEmission)}
+  transportEmission={Number(transportEmission)}
+  totalEmission={Number(totalEmission)}
 />
     </div>
   </div>
@@ -760,7 +789,7 @@ We manufacture office furniture, employ 25 people, and deliver products across F
     <p className="text-gray-400">📦 Packaging</p>
 
     <h2 className="text-2xl font-bold text-white mt-2">
-     📦 {materialEmission} kg CO₂e 
+     📦 {materialEmission} kg CO2e
     </h2>
 
     <p className="text-green-400 font-semibold mt-2">
@@ -780,7 +809,7 @@ We manufacture office furniture, employ 25 people, and deliver products across F
     <p className="text-gray-400">🚚 Transport</p>
 
     <h2 className="text-2xl font-bold text-white mt-2">
-      🚚{transportEmission} kg CO₂e
+      🚚{transportEmission} kg CO2e
     </h2>
 
     <p className="text-blue-400 font-semibold mt-2">
@@ -819,9 +848,9 @@ We manufacture office furniture, employ 25 people, and deliver products across F
     >
       <span className="text-green-400 text-xl">✓</span>
 
-      <span className="text-gray-300">
-        {item.replace(/\*\*/g, "")}
-      </span>
+      <span className="text-gray-300 break-words leading-7">
+  {item.replace(/\*\*/g, "")}
+</span>
     </li>
   ))}
 </ul>
@@ -870,19 +899,26 @@ We manufacture office furniture, employ 25 people, and deliver products across F
 
  {isSignedIn ? (
   <>
-    <button
-  onClick={() =>
-    generateReport({
-      company: companyName,
-      industry,
-      country,
-      product: description,
-      totalEmission,
-      materialEmission,
-      transportEmission,
-      recommendations: report?.recommendations ?? [],
-    })
-  }
+      <button
+  onClick={() => {
+  generateReport({
+    company: companyName,
+    industry,
+    country,
+    product: productName,
+    // 💡 Convert strings to numbers to clear the red lines and stop the crash
+    totalEmission: Number(totalEmission) || 0,
+    materialEmission: Number(materialEmission) || 0,
+    transportEmission: Number(transportEmission) || 0,
+    recommendations: report?.recommendations ?? [],
+    // 💡 Pass the missing required date field
+    dateGenerated: new Date().toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    }),
+  });
+}}
   className="bg-green-600 hover:bg-green-700 px-8 py-4 rounded-xl font-bold text-lg transition"
 >
   Download Professional Report
@@ -918,7 +954,8 @@ We manufacture office furniture, employ 25 people, and deliver products across F
     </div>
   );
 })()}
-            </div>
+        </div>
+      </div>
     </main>
   );
 }
