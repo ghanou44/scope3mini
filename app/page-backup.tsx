@@ -1,416 +1,371 @@
-import Link from "next/link";
+'use client';
+
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { motion } from 'framer-motion';
+import Background from "@/components/Background";
 import Navbar from "@/components/Navbar";
+import { 
+  Globe, 
+  ArrowRight, 
+  Check, 
+  Zap, 
+  Leaf, 
+  Sparkles, 
+  FileText, 
+  Activity, 
+  ShieldCheck 
+} from 'lucide-react';
 
-export default function Home() {
+export default function LandingPage() {
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#050816] text-white pt-32">
-      <div className="absolute inset-0 -z-10 overflow-hidden">
-        <div
-  className="absolute inset-0"
-  style={{
-    background:
-  "radial-gradient(circle at 50% 35%, rgba(34,197,94,0.18), transparent 50%)",
-  }}
-></div>
-        <div className="absolute left-1/2 top-24 h-[700px] w-[1100px] -translate-x-1/2 rounded-full bg-gradient-to-r from-green-500/20 via-cyan-400/15 to-blue-500/20 blur-[180px] animate-pulse"></div>
-        <div className="absolute left-1/2 top-40 h-[500px] w-[900px] -translate-x-1/2 rounded-full bg-gradient-to-r from-green-500/10 via-cyan-400/10 to-blue-500/10 blur-[140px]" />
-  <div className="absolute top-[-150px] left-[-150px] h-[450px] w-[450px] rounded-full bg-green-500/20 blur-[120px] animate-pulse"></div>
-  <div className="absolute bottom-[-180px] right-[-180px] h-[500px] w-[500px] rounded-full bg-blue-500/20 blur-[120px] animate-pulse"></div>
-<div className="absolute top-[120px] left-[12%] h-2 w-2 rounded-full bg-green-400 opacity-70 animate-pulse"></div>
-
-<div className="absolute top-[260px] right-[18%] h-1.5 w-1.5 rounded-full bg-cyan-400 opacity-60 animate-pulse"></div>
-
-<div className="absolute top-[520px] left-[22%] h-2 w-2 rounded-full bg-blue-400 opacity-70 animate-pulse"></div>
-
-<div className="absolute top-[680px] right-[30%] h-1.5 w-1.5 rounded-full bg-green-300 opacity-60 animate-pulse"></div>
-
-<div className="absolute top-[900px] left-[70%] h-2 w-2 rounded-full bg-cyan-300 opacity-70 animate-pulse"></div>
-<div className="absolute right-1/3 bottom-20 h-[350px] w-[350px] rounded-full bg-cyan-500/10 blur-[120px] animate-pulse"></div>
-  <div className="grid-bg"></div>
-    </div>
+    <>
       <Navbar />
 
-     <section className="relative max-w-7xl mx-auto px-6 pt-32 pb-28 text-center">
-<div className="inline-flex items-center gap-2 rounded-full border border-green-500/30 bg-green-500/10 px-5 py-2 mb-8 backdrop-blur-md">
-  <span>✨</span>
-  <span className="text-green-300 font-medium">
-    AI-Powered Sustainability
-  </span>
-</div>
-       <h1 className="text-5xl md:text-7xl font-extrabold leading-tight mb-8">
+      <main className="relative isolate min-h-screen text-[#F8FAFC] overflow-x-hidden">
+        {/* GLOBAL BRANDING BACKGROUND DESIGN SYSTEM */}
+        <Background />
 
-  <span className="block">
-    🌍 Scope3
-  </span>
+        {/* ================= HERO ================= */}
+        <section className="relative overflow-hidden pt-28 pb-20 md:pt-32 md:pb-24">
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+              
+              {/* LEFT COLUMN */}
+              <div>
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/5 text-emerald-400 text-xs font-medium mb-6">
+                  <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                  Enterprise AI Sustainability Platform
+                </div>
 
-  <span className="block bg-gradient-to-r from-green-400 via-emerald-300 to-cyan-300 bg-clip-text text-transparent">
-    Mini
-  </span>
+                <h1 className="text-4xl sm:text-5xl xl:text-6xl font-black leading-[1.1] tracking-tight text-white">
+                  Measure
+                  <br />
+                  Your Product's
+                  <br />
+                  <span className="bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500 bg-clip-text text-transparent">
+                    Carbon Footprint
+                  </span>
+                  <br />
+                  In Seconds
+                </h1>
 
-</h1>
+                <p className="mt-6 text-base sm:text-lg text-slate-400 max-w-xl leading-relaxed">
+                  AI-powered lifecycle assessment platform built for modern companies.
+                  Generate professional sustainability reports, receive intelligent reduction recommendations,
+                  and export audit-ready PDFs instantly.
+                </p>
 
-        <p className="text-2xl md:text-4xl font-bold leading-tight text-green-400 max-w-6xl mx-auto mb-8">
-  Professional Carbon Footprint Assessments for Physical & Digital Products
-</p>
+                {/* Buttons */}
+                <div className="flex flex-wrap gap-4 mt-8">
+                  <Link
+                    href="/assessment"
+                    className="px-6 py-3.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-500/10"
+                  >
+                    Start Free Assessment →
+                  </Link>
 
-      <p className="text-gray-400 max-w-3xl mx-auto text-xl leading-9 mb-14">
-  Measure, understand and reduce your product's environmental impact with
-  professional carbon footprint assessments, intelligent sustainability
-  insights and export-ready reports for customers, partners and compliance.
-</p>
+                  <Link
+                    href="/#features"
+                    className="px-6 py-3.5 rounded-xl border border-slate-700 hover:border-slate-500 text-white font-medium text-sm transition backdrop-blur-sm"
+                  >
+                    See How It Works
+                  </Link>
+                </div>
 
-       <div className="flex flex-col sm:flex-row justify-center gap-4">
+                {/* Stats */}
+                <div className="grid grid-cols-3 gap-4 sm:gap-6 mt-12 pt-8 border-t border-slate-800/40">
+                  <div>
+                    <p className="text-2xl sm:text-3xl font-bold text-white">&lt;10s</p>
+                    <p className="text-slate-500 text-xs mt-1">Assessment</p>
+                  </div>
+                  <div>
+                    <p className="text-2xl sm:text-3xl font-bold text-white">AI</p>
+                    <p className="text-slate-500 text-xs mt-1">Recommendations</p>
+                  </div>
+                  <div>
+                    <p className="text-2xl sm:text-3xl font-bold text-white">PDF</p>
+                    <p className="text-slate-500 text-xs mt-1">Executive Reports</p>
+                  </div>
+                </div>
+              </div>
 
-  <Link
-    href="/assessment"
-    className="group relative overflow-hidden rounded-xl bg-gradient-to-r from-green-500 to-emerald-500 px-8 py-4 text-lg font-bold text-white shadow-xl transition-all duration-300 hover:scale-105 hover:shadow-green-500/40"
-  >
-    🚀 Start Free Assessment →
-  </Link>
+              {/* RIGHT COLUMN */}
+              <div className="w-full max-w-lg mx-auto lg:max-w-none">
+                <div className="rounded-3xl border border-slate-800/80 bg-slate-900/40 backdrop-blur-xl p-6 sm:p-8 shadow-2xl">
+                  
+                  {/* Fixed HTML Hierarchy (Resolved missing closing tag issue here) */}
+                  <div className="flex items-center justify-between mb-6">
+                    <div>
+                      <p className="text-slate-500 uppercase tracking-widest text-[10px] font-bold">
+                        LIVE ANALYSIS
+                      </p>
+                      <h3 className="text-xl font-bold text-white mt-1">
+                        EcoBottle v2
+                      </h3>
+                    </div>
+                    <div className="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      ACTIVE
+                    </div>
+                  </div>
 
-  <a
-    href="#features"
-    className="border border-slate-600 hover:border-green-400 hover:text-green-400 px-8 py-4 rounded-xl text-lg transition"
-  >
-    Learn More
-  </a>
+                  {/* Score */}
+                  <div className="bg-slate-950/60 border border-slate-900 rounded-2xl p-5">
+                    <div className="flex justify-between items-center">
+                      <span className="text-slate-400 text-sm">
+                        Sustainability Score
+                      </span>
+                      <span className="text-emerald-400 font-bold text-lg">
+                        A+
+                      </span>
+                    </div>
+                    <div className="w-full h-2 rounded-full bg-slate-800 mt-4 overflow-hidden">
+                      <div className="w-[92%] h-full bg-gradient-to-r from-emerald-400 to-cyan-400 rounded-full" />
+                    </div>
+                  </div>
 
-</div>
-<div className="mt-12">
+                  {/* Metrics */}
+                  <div className="space-y-4 mt-6">
+                    <div>
+                      <div className="flex justify-between text-xs text-slate-400 mb-1.5">
+                        <span>Packaging</span>
+                        <span className="font-mono text-slate-300">0.41 kg CO₂e</span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-slate-800">
+                        <div className="w-3/4 h-full rounded-full bg-blue-500" />
+                      </div>
+                    </div>
 
-  <p className="text-sm uppercase tracking-[0.3em] text-gray-500 mb-6">
-    Trusted Technologies
-  </p>
+                    <div>
+                      <div className="flex justify-between text-xs text-slate-400 mb-1.5">
+                        <span>Transport</span>
+                        <span className="font-mono text-slate-300">0.19 kg CO₂e</span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-slate-800">
+                        <div className="w-1/3 h-full rounded-full bg-emerald-400" />
+                      </div>
+                    </div>
+                  </div>
 
-  <div className="flex flex-wrap justify-center gap-4">
+                  {/* AI Recommendation */}
+                  <div className="mt-6 rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4 sm:p-5">
+                    <p className="text-emerald-400 font-semibold text-xs uppercase tracking-wider mb-1.5">
+                      AI Recommendation
+                    </p>
+                    <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                      Switch to 100% recycled corrugated cardboard.
+                      Estimated carbon reduction:{" "}
+                      <span className="text-emerald-400 font-bold">18%.</span>
+                    </p>
+                  </div>
 
-    <div className="rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-gray-300 backdrop-blur transition-all duration-300 hover:scale-105 hover:border-green-400 hover:text-green-400">
-      🌍 ISO 14067
-    </div>
+                </div>
+              </div>
 
-    <div className="rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-gray-300 backdrop-blur transition-all duration-300 hover:scale-105 hover:border-green-400 hover:text-green-400">
-      ♻️ GHG Protocol
-    </div>
+            </div>
+          </div>
+        </section>
 
-    <div className="rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-gray-300 backdrop-blur transition-all duration-300 hover:scale-105 hover:border-green-400 hover:text-green-400">
-      🤖 AI Powered
-    </div>
+        {/* ================= TRUST SIGNAL MATRIX BAR ================= */}
+        <section id="methodology" className="border-y border-slate-900/60 bg-transparent px-4 py-8 relative z-10 text-center">
+          <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Framework Credibility Markers</p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 md:gap-8 text-slate-300 font-medium text-xs">
+              <div className="flex items-center gap-2 justify-center"><Check className="w-3.5 h-3.5 text-emerald-400" /> Packaging Engineers</div>
+              <div className="flex items-center gap-2 justify-center"><Check className="w-3.5 h-3.5 text-emerald-400" /> DEFRA Benchmarks</div>
+              <div className="flex items-center gap-2 justify-center"><Check className="w-3.5 h-3.5 text-emerald-400" /> AI Insights</div>
+              <div className="flex items-center gap-2 justify-center"><Check className="w-3.5 h-3.5 text-emerald-400" /> GHG Aligned</div>
+            </div>
+          </div>
+        </section>
 
-    <div className="rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-gray-300 backdrop-blur transition-all duration-300 hover:scale-105 hover:border-green-400 hover:text-green-400">
-      📄 Export Ready
-    </div>
+        {/* ================= WHY CHOOSE US ================= */}
+        <section id="why-us" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-5">
+              <h2 className="text-xs font-semibold text-emerald-400 tracking-wider uppercase mb-2">Value Realization</h2>
+              <p className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-4">Why teams move faster with Scope3 Mini.</p>
+              <p className="text-slate-400 text-sm leading-relaxed">
+                Legacy sustainability methods treat emissions as a retrospective audit project. Scope3 Mini re-imagines carbon calculation as an instant design step, ensuring regulatory compliance data maps clean into daily corporate strategy.
+              </p>
+            </div>
+            
+            <div className="lg:col-span-7 space-y-3">
+              {[
+                { num: '01', title: 'Meet Strict Sustainability Requirements', text: 'Unblock procurement cycles instantly. Deliver verifiable carbon footprint transparency metrics to enterprise stakeholders on demand.' },
+                { num: '02', title: 'Improve Packaging & Material Choices', text: 'Model product material parameters and transport vectors to spot impact tradeoffs before committing to manufacturing runs.' },
+                { num: '03', title: '95% Faster Calculation Turnaround', text: 'Transition away from multi-month consultancy lead-times down to sub-10-second automation pipelines, dropping operational overhead entirely.' }
+              ].map((value, idx) => (
+                <motion.div 
+                  key={idx}
+                  whileHover={{ x: 4 }}
+                  className="p-4 flex gap-4 rounded-xl border border-slate-900/80 bg-slate-950/40 backdrop-blur-sm"
+                >
+                  <div className="text-emerald-400 font-mono font-bold text-sm">{value.num}</div>
+                  <div>
+                    <h4 className="text-sm font-bold text-white mb-1">{value.title}</h4>
+                    <p className="text-xs text-slate-400 leading-relaxed">{value.text}</p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
 
-  </div>
+        {/* ================= FEATURES AREA ================= */}
+        <section id="features" className="border-y border-slate-900/60 bg-transparent py-20 px-4 relative z-10">
+          <div className="max-w-7xl mx-auto">
+            <div className="text-center max-w-3xl mx-auto mb-12">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-3">Precision Engine Architecture</h2>
+              <p className="text-slate-400 text-sm">Every element designed to isolate footprints and power executive-grade reporting assets.</p>
+            </div>
 
-</div>
-<div className="mt-20 max-w-5xl mx-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              {[
+                { icon: <Zap className="w-4 h-4" />, title: 'Sub-10s Assessment', desc: 'Execute precise lifecycle calculations instantaneously without configuration delays.' },
+                { icon: <Leaf className="w-4 h-4" />, title: 'Carbon Matrix Rating', desc: 'Get immediate compliance alignment flags matching active GHG protocol classifications.' },
+                { icon: <Sparkles className="w-4 h-4" />, title: 'AI Hotspot Analysis', desc: 'Uncover deep actionable material recommendations mapped across your asset supply vector.' },
+                { icon: <FileText className="w-4 h-4" />, title: 'Executive PDF Reports', desc: 'Download presentation-ready corporate documents optimized for direct procurement signoffs.' }
+              ].map((feat, idx) => (
+                <div key={idx} className="p-5 bg-slate-900/30 backdrop-blur-sm rounded-xl border border-slate-900 hover:border-emerald-500/20 transition-all duration-300 group">
+                  <div className="w-9 h-9 rounded-lg bg-slate-950 border border-slate-900 flex items-center justify-center text-emerald-400 mb-3 group-hover:bg-emerald-500/10 transition-colors">
+                    {feat.icon}
+                  </div>
+                  <h3 className="text-sm font-bold text-white mb-1.5 group-hover:text-emerald-400 transition-colors">{feat.title}</h3>
+                  <p className="text-xs text-slate-400 leading-relaxed">{feat.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
 
- <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl shadow-[0_0_60px_rgba(...)] transition-all duration-300 hover:scale-[1.01] hover:shadow-[0_0_80px_rgba(34,197,94,0.25)]">
-    <div className="flex justify-between items-center px-6 py-4 border-b border-slate-700">
-
-      <h3 className="text-xl font-bold">
-        🌍 Scope3 Mini Dashboard
-      </h3>
-
-      <span className="bg-green-500/20 text-green-400 px-4 py-1 rounded-full text-sm font-semibold">
-        Live Preview
-      </span>
-
-    </div>
-
-    <div className="grid md:grid-cols-2 gap-8 p-8">
-
-      <div>
-
-        <div className="mb-8">
-
-          <p className="text-gray-400 text-sm">
-            Carbon Rating
-          </p>
-
-          <h2 className="text-5xl font-bold text-green-400">
-            A+
-          </h2>
-
-        </div>
-
-        <div className="mb-8">
-
-          <p className="text-gray-400 text-sm">
-            Total Emissions
-          </p>
-
-          <h2 className="text-4xl font-bold">
-            0.42 kg CO₂e
-          </h2>
-
-        </div>
-
-        <div className="space-y-3">
-
-          <div className="flex justify-between">
-            <span>Packaging</span>
-            <span>72%</span>
+        {/* ================= LIVE DASHBOARD PREVIEW ================= */}
+        <section id="demo" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative z-10">
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-2">Enterprise Dashboard Visibility</h2>
+            <p className="text-slate-400 text-sm">A centralized workspace framework engineered for real-time sustainability metrics modeling.</p>
           </div>
 
-          <div className="w-full h-3 bg-slate-700 rounded-full">
-            <div className="h-3 bg-green-500 rounded-full w-[72%]"></div>
+          <div className="rounded-2xl bg-slate-900/40 backdrop-blur-xl border border-slate-800/80 p-5 sm:p-6 shadow-2xl relative overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-950 mb-6">
+              <div className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-red-500/50" />
+                <span className="w-2 h-2 rounded-full bg-yellow-500/50" />
+                <span className="w-2 h-2 rounded-full bg-green-500/50" />
+                <span className="text-[10px] font-mono text-slate-500 ml-1">scope3-mini-analytics-dashboard</span>
+              </div>
+              <span className="text-[9px] font-mono text-slate-400 bg-slate-950/80 px-2 py-0.5 rounded border border-slate-900">DEFRA 2026 Factor Baseline</span>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-4 space-y-4">
+                <div className="bg-slate-950/50 rounded-xl border border-slate-900 p-4">
+                  <span className="text-[9px] font-bold tracking-wider text-slate-500 uppercase block mb-1">Calculated Rating</span>
+                  <p className="text-2xl font-black text-emerald-400 tracking-tight">A (Excellent)</p>
+                  <p className="text-[10px] text-slate-400 mt-1">Ranked in top tier efficiency bracket for standard packaging assets.</p>
+                </div>
+
+                <div className="bg-slate-950/50 rounded-xl border border-slate-900 p-4">
+                  <span className="text-[9px] font-bold tracking-wider text-slate-500 uppercase block mb-2">Distribution Split</span>
+                  <div className="space-y-2">
+                    <div>
+                      <div className="flex justify-between text-[10px] text-slate-400 mb-1">
+                        <span>Substrate Materials</span>
+                        <span className="text-white font-mono">96.7%</span>
+                      </div>
+                      <div className="h-1 w-full bg-slate-900 rounded-full overflow-hidden">
+                        <div className="h-full bg-teal-500" style={{ width: '96.7%' }} />
+                      </div>
+                    </div>
+                    <div>
+                      <div className="flex justify-between text-[10px] text-slate-400 mb-1">
+                        <span>Logistics Framework</span>
+                        <span className="text-white font-mono">3.3%</span>
+                      </div>
+                      <div className="h-1 w-full bg-slate-900 rounded-full overflow-hidden">
+                        <div className="h-full bg-emerald-500" style={{ width: '3.3%' }} />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="lg:col-span-8 bg-slate-950/50 rounded-xl border border-slate-900 p-4 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-900">
+                    <div className="flex items-center gap-1.5">
+                      <Activity className="w-3.5 h-3.5 text-teal-400" />
+                      <h4 className="text-xs font-bold text-white">Automated Optimizations Matrix</h4>
+                    </div>
+                    <span className="text-[8px] font-mono text-slate-500">GHG PROTOCOL CERTIFIED</span>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    {[
+                      'Increase post-consumer material composition parameters to reduce substrate overhead.',
+                      'Optimize layout dimensions to remove structural geometric waste matrix during cutting loops.',
+                      'Prioritize regional logistical distribution nodes to minimize high-emission freight routes.',
+                      'Utilize carbon-capped supply elements at Tier-1 manufacturing locations.'
+                    ].map((insight, index) => (
+                      <div key={index} className="flex gap-2.5 p-2 rounded-lg bg-slate-950/40 border border-slate-900 text-slate-400">
+                        <div className="w-3.5 h-3.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center text-[9px] font-bold shrink-0 mt-0.5">{index + 1}</div>
+                        <p className="leading-relaxed text-[10px]">{insight}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-slate-900 mt-4 flex flex-wrap items-center justify-between text-[9px] text-slate-500 gap-2">
+                  <span className="flex items-center gap-1"><ShieldCheck className="w-3 h-3 text-emerald-400" /> Secure Ephemeral Data Layer</span>
+                  <span>Active Model: PCF-V2 Engine</span>
+                </div>
+              </div>
+            </div>
           </div>
+        </section>
 
-          <div className="flex justify-between mt-6">
-            <span>Transport</span>
-            <span>28%</span>
+        {/* ================= PREMIUM CTA SECTION ================= */}
+        <section className="max-w-4xl mx-auto px-4 sm:px-6 py-12 relative z-10">
+          <div className="rounded-2xl border border-emerald-500/20 bg-gradient-to-br from-slate-900/40 via-slate-950/30 to-slate-900/20 p-8 text-center relative overflow-hidden shadow-2xl">
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[250px] h-[250px] bg-emerald-500/5 rounded-full blur-[70px] pointer-events-none" />
+            
+            <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight mb-3">
+              Discover Your Product&apos;s Carbon Impact.
+            </h2>
+            <p className="text-slate-400 text-xs sm:text-sm max-w-md mx-auto mb-6 leading-relaxed">
+              Join sustainability leads and engineering teams building auditable carbon footprints instantly. No setup configuration required.
+            </p>
+            
+            <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }} className="inline-block">
+              <Link 
+                href="/assessment" 
+                className="px-6 py-3 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm hover:bg-emerald-300 transition-all duration-300 inline-flex items-center gap-2 shadow-lg shadow-emerald-500/10"
+              >
+                <span>Start Your First Assessment Free</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </motion.div>
           </div>
+        </section>
 
-          <div className="w-full h-3 bg-slate-700 rounded-full">
-            <div className="h-3 bg-blue-500 rounded-full w-[28%]"></div>
+        {/* ================= FOOTER ================= */}
+        <footer className="border-t border-slate-900/60 bg-transparent px-4 sm:px-6 py-6 relative z-10 text-[10px] font-mono text-slate-500">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-1.5 font-sans font-bold text-slate-300 text-xs">
+              <Globe className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Scope3 Mini</span>
+            </div>
+            <div className="flex gap-4">
+              <a href="#why-us" className="hover:text-slate-300 transition-colors">Why Us</a>
+              <a href="#features" className="hover:text-slate-300 transition-colors">Features</a>
+              <a href="/assessment" className="hover:text-slate-300 transition-colors">App</a>
+            </div>
+            <span>&copy; {new Date().getFullYear()} Scope3 Mini. Intelligence Reporting.</span>
           </div>
+        </footer>
 
-        </div>
-
-      </div>
-
-      <div className="bg-white/5 backdrop-blur-md rounded-2xl p-6 border border-white/10">
-
-  <div className="flex justify-between mb-6">
-    <span className="text-gray-400">Packaging</span>
-    <span className="text-green-400">0.30 kg</span>
-  </div>
-
-  <div className="h-3 bg-slate-700 rounded-full overflow-hidden mb-6">
-    <div className="h-full w-[72%] bg-green-500 rounded-full"></div>
-  </div>
-
-  <div className="flex justify-between mb-6">
-    <span className="text-gray-400">Transport</span>
-    <span className="text-blue-400">0.12 kg</span>
-  </div>
-
-  <div className="h-3 bg-slate-700 rounded-full overflow-hidden mb-8">
-    <div className="h-full w-[28%] bg-blue-500 rounded-full"></div>
-  </div>
-
-  <div className="rounded-xl bg-slate-800 p-4">
-    <p className="text-green-400 font-semibold mb-2">
-      AI Recommendation
-    </p>
-
-    <p className="text-sm text-gray-300">
-      Switching to recycled cardboard could reduce emissions by approximately 18%.
-    </p>
-  </div>
-
-</div>
-
-    </div>
-
-  </div>
-
-</div>
-<div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-5xl mx-auto mt-20 mb-20">
-
-  <div>
-    <h3 className="text-5xl font-bold text-green-400">
-  &lt;10s
-</h3>
-
-<p className="text-gray-400 mt-2">
-  Average Assessment
-</p>
-  </div>
-
-  <div>
-    <h3 className="text-5xl font-bold text-green-400">
-  AI
-</h3>
-
-<p className="text-gray-400 mt-2">
-  Sustainability Insights
-</p>
-  </div>
-
-  <div>
-    <h3 className="text-5xl font-bold text-green-400">
-  PDF
-</h3>
-
-<p className="text-gray-400 mt-2">
-  Export Ready
-</p>
-  </div>
-
-  <div>
-   <h3 className="text-5xl font-bold text-green-400">
-  24/7
-</h3>
-
-<p className="text-gray-400 mt-2">
-  Available
-</p>
-  </div>
-
-</div>
-        <div
-  id="features"
-  className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mt-20"
->
-
-  <div className="bg-slate-800 rounded-xl p-6 shadow-lg transition-all duration-300 hover:-translate-y-2 hover:shadow-green-500/20 hover:border hover:border-green-400/30">
-   <div className="text-4xl mb-4">🌍</div>
-
-<h3 className="text-xl font-bold text-white mb-2">
-  Professional Assessments
-</h3>
-
-<p className="text-gray-400">
-  Generate carbon footprint assessments with actionable sustainability insights in seconds.
-</p>
-  </div>
-
-  <div className="bg-slate-800 rounded-xl p-6 shadow-lg transition-all duration-300 hover:-translate-y-2 hover:shadow-green-500/20 hover:border hover:border-green-400/30">
-   <div className="text-4xl mb-4">📦</div>
-
-<h3 className="text-xl font-bold text-white mb-2">
-  Physical Products
-</h3>
-
-<p className="text-gray-400">
-  Analyze packaging materials, transportation and product emissions using internationally recognized factors.
-</p>
-  </div>
-
-  <div className="bg-slate-800 rounded-xl p-6 shadow-lg transition-all duration-300 hover:-translate-y-2 hover:shadow-green-500/20 hover:border hover:border-green-400/30">
-    <div className="text-4xl mb-4">💻</div>
-
-<h3 className="text-xl font-bold text-white mb-2">
-  Digital Products
-</h3>
-
-<p className="text-gray-400">
-  Assess the environmental impact of SaaS platforms, websites and digital services.
-</p>
-  </div>
-  <div className="bg-slate-800 rounded-xl p-6 shadow-lg transition-all duration-300 hover:-translate-y-2 hover:shadow-green-500/20 hover:border hover:border-green-400/30">
-  <div className="text-4xl mb-4">📄</div>
-
-<h3 className="text-xl font-bold text-white mb-2">
-  Shareable Reports
-</h3>
-
-<p className="text-gray-400">
-  Export professional sustainability reports with ratings, charts and recommendations ready to share.
-</p>
-</div>
-
-</div>
-<section className="mt-28">
-
-  <h2 className="text-4xl font-bold text-center mb-4">
-    How Scope3 Mini Works
-  </h2>
-
-  <p className="text-gray-400 text-center max-w-3xl mx-auto mb-14">
-    Complete your sustainability assessment in four simple steps.
-  </p>
-
-  <div className="grid md:grid-cols-4 gap-8">
-
-    <div className="bg-slate-800 rounded-2xl p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl">
-      <div className="text-5xl mb-4">1️⃣</div>
-
-      <h3 className="font-bold text-xl mb-3">
-        Enter Product Details
-      </h3>
-
-      <p className="text-gray-400">
-        Add your company, packaging material, transportation and product information.
-      </p>
-    </div>
-
-    <div className="bg-slate-800 rounded-2xl p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl">
-      <div className="text-5xl mb-4">2️⃣</div>
-
-      <h3 className="font-bold text-xl mb-3">
-        Calculate Emissions
-      </h3>
-
-      <p className="text-gray-400">
-        Scope3 Mini instantly calculates your product's carbon footprint using recognized emission factors.
-      </p>
-    </div>
-
-    <div className="bg-slate-800 rounded-2xl p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl">
-      <div className="text-5xl mb-4">3️⃣</div>
-
-      <h3 className="font-bold text-xl mb-3">
-        Receive Insights
-      </h3>
-
-      <p className="text-gray-400">
-        Get sustainability recommendations and a professional carbon rating for your product.
-      </p>
-    </div>
-
-    <div className="bg-slate-800 rounded-2xl p-8 transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl">
-      <div className="text-5xl mb-4">4️⃣</div>
-
-      <h3 className="font-bold text-xl mb-3">
-        Export Your Report
-      </h3>
-
-      <p className="text-gray-400">
-        Download and share a professional sustainability report with your team or customers.
-      </p>
-    </div>
-
-  </div>
-
-</section>
-     
-      <section className="py-28 text-center">
-
-  <h2 className="text-5xl font-bold mb-6">
-    Ready to Measure Your Product?
-  </h2>
-
-  <p className="text-gray-400 text-xl max-w-3xl mx-auto mb-10">
-    Generate a professional sustainability assessment in less than 10 seconds.
-  </p>
-
-  <Link
-    href="/assessment"
-    className="inline-block bg-green-500 hover:bg-green-600 px-10 py-5 rounded-xl font-bold text-xl transition"
-  >
-    🚀 Start Free Assessment
-  </Link>
-
-</section>
-<footer className="border-t border-slate-700 py-10 text-center">
-
-  <h3 className="text-2xl font-bold text-green-400">
-    🌍 Scope3 Mini
-  </h3>
-
-  <p className="text-gray-400 mt-3">
-    Professional Product Carbon Footprint Assessments
-  </p>
-
-  <div className="flex justify-center gap-8 mt-6 text-gray-300">
-
-    <Link href="/">Home</Link>
-
-    <Link href="/assessment">Assessment</Link>
-
-    <Link href="/contact">Contact</Link>
-
-  </div>
-
-  <p className="text-gray-500 mt-8 text-sm">
-    © 2026 Scope3 Mini. All rights reserved.
-  </p>
-
-</footer>
-</section>
-    </main>
+      </main>
+    </>
   );
 }
