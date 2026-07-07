@@ -1,125 +1,146 @@
-"use client";
+'use client';
 
+import React, { useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { Globe, ArrowRight, Menu, X } from 'lucide-react';
 import Link from "next/link";
-import { UserButton, SignInButton, useUser } from "@clerk/nextjs";
-import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
-import { useState } from "react";
+import {
+  SignInButton,
+  UserButton,
+  Show,
+} from "@clerk/nextjs";
 
 export default function Navbar() {
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const { isSignedIn } = useUser();
+  const [isOpen, setIsOpen] = useState(false);
+
+  // Consolidated global navigation menu items across all routes
+ const navLinks = [
+  { name: 'Home', href: '/' },
+  { name: 'Features', href: '/#features' },
+  { name: 'Methodology', href: '/#methodology' },
+  { name: 'Assessment', href: '/assessment' },
+  { name: 'Contact', href: '/contact' },
+];
 
   return (
-    /* Background changes to light-glass on light theme, and dark-glass on dark theme */
-    <nav className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-7xl rounded-2xl border border-slate-200 dark:border-white/10 bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl shadow-2xl transition-colors duration-300">
-      <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-        
-        {/* Logo */}
-        <Link
-          href="/"
-          className="text-2xl font-bold text-green-600 dark:text-green-400 hover:text-green-500 dark:hover:text-green-300 transition"
-        >
-          🌍 Scope3 Mini
-        </Link>
-
-       {/* DESKTOP MENU */}
-        <div className="hidden md:flex items-center gap-8">
-          <Link
-            href="/"
-            className={`transition ${
-              pathname === "/" 
-                ? "text-green-600 dark:text-green-400 font-semibold" 
-                : "text-slate-900 dark:text-white hover:text-green-600 dark:hover:text-green-400"
-            }`}
-          >
-            Home
+    <nav className="fixed top-0 left-0 right-0 z-50 border-b border-slate-900/80 bg-slate-950/70 backdrop-blur-md">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex h-16 items-center justify-between">
+          
+          {/* Left Side: Consolidated Brand Identity Logo */}
+          <Link href="/" className="flex items-center gap-2 group flex-shrink-0">
+            <div className="p-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 group-hover:bg-emerald-500/20 transition-colors">
+              <Globe className="w-5 h-5" />
+            </div>
+            <span className="font-bold text-lg text-white tracking-tight">
+              Scope3 <span className="text-emerald-400">Mini</span>
+            </span>
           </Link>
 
-          <Link
-            href="/assessment"
-            className={`transition ${
-              pathname === "/assessment" 
-                ? "text-green-600 dark:text-green-400 font-semibold" 
-                : "text-slate-900 dark:text-white hover:text-green-600 dark:hover:text-green-400"
-            }`}
-          >
-            Assessment
-          </Link>
+          {/* Right Side: Integrated Links, Log In, and Button Context Matrix */}
+          <div className="hidden md:flex items-center gap-8">
+            {/* Standard Page Navigation Layout Array */}
+            <div className="flex items-center gap-6">
+              {navLinks.map((link) => {
+                const isActive = pathname === link.href;
+                return (
+                 <a
+  key={link.name}
+  href={link.href}
+  className={`text-sm font-medium transition-colors hover:text-white ${
+    isActive ? 'text-emerald-400 font-semibold' : 'text-slate-400'
+  }`}
+>
+  {link.name}
+</a>
+                );
+              })}
+            </div>
 
-          <Link
-            href="/contact"
-            className={`transition ${
-              pathname === "/contact" 
-                ? "text-green-600 dark:text-green-400 font-semibold" 
-                : "text-slate-900 dark:text-white hover:text-green-600 dark:hover:text-green-400"
-            }`}
-          >
-            Contact
-          </Link>
+            {/* Actions Action Matrix: Log In link and Primary CTA */}
+            <div className="flex items-center gap-6 border-l border-slate-900 pl-6">
 
-          <div className="flex items-center gap-3"> 
-            {isSignedIn ? (
-              <UserButton />
-            ) : (
-              <SignInButton mode="modal">
-                <button className="bg-green-500 hover:bg-green-600 px-4 py-2 rounded-lg font-medium text-slate-900 transition">
-                  Sign In
-                </button>
-              </SignInButton>
-            )}
+              <Show when="signed-out">
+  <SignInButton mode="modal">
+    <button className="text-sm font-medium text-slate-400 hover:text-white transition-colors">
+      Log In
+    </button>
+  </SignInButton>
+</Show>
+
+<Show when="signed-in">
+<UserButton />
+</Show>
+              
+              <Link 
+                href="/assessment" 
+                className="group flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs hover:bg-emerald-300 transition-colors shadow-lg shadow-emerald-500/5"
+              >
+                <span>Start Free</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </div>
           </div>
-        </div>
 
-        {/* MOBILE MENU BUTTONS */}
-        <div className="flex items-center gap-4 md:hidden">
-          {isSignedIn && <UserButton />}
-          <button
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="text-slate-800 dark:text-white focus:outline-none"
-          >
-            {menuOpen ? <X size={28} /> : <Menu size={28} />}
-          </button>
-        </div>
+          {/* Mobile Controller Actions Trigger Button */}
+          <div className="flex md:hidden">
+            <button
+              onClick={() => setIsOpen(!isOpen)}
+              className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-900 border border-transparent hover:border-slate-800 transition-all"
+            >
+              {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
 
+        </div>
       </div>
 
-      {/* MOBILE DROPDOWN MENU */}
-      {menuOpen && (
-        <div className="md:hidden border-t border-slate-200 dark:border-white/10 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl rounded-b-2xl">
-          <div className="flex flex-col p-6 space-y-5">
-            <Link
-              href="/"
-              onClick={() => setMenuOpen(false)}
-              className={`transition ${pathname === "/" ? "text-green-600 dark:text-green-400 font-semibold" : "text-slate-600 dark:text-gray-300"}`}
-            >
-              Home
-            </Link>
+      {/* Responsive Mobile Drawer Submenu Overlays */}
+      {isOpen && (
+        <div className="md:hidden border-b border-slate-900 bg-slate-950 px-4 pt-2 pb-6 space-y-1.5 animate-in fade-in slide-in-from-top-4 duration-200">
+          {navLinks.map((link) => {
+            const isActive = pathname === link.href;
+            return (
+              <Link
+                key={link.name}
+                href={link.href}
+                onClick={() => setIsOpen(false)}
+                className={`block px-3 py-2 rounded-xl text-base font-medium transition-colors ${
+                  isActive ? 'bg-slate-900/80 text-emerald-400' : 'text-slate-400 hover:text-white hover:bg-slate-900/40'
+                }`}
+              >
+                {link.name}
+              </Link>
+            );
+          })}
+          
+          {/* Mobile Separator Line and Secondary Menu items */}
+          <div className="pt-4 mt-2 border-t border-slate-900 px-3 space-y-4">
+           <Show when="signed-out">
+  <SignInButton mode="modal">
+    <button
+      onClick={() => setIsOpen(false)}
+      className="block w-full text-center py-1 text-base font-medium text-slate-400 hover:text-white transition-colors"
+    >
+      Log In
+    </button>
+  </SignInButton>
+</Show>
 
+<Show when="signed-in">
+  <div className="flex justify-center">
+    <UserButton />
+  </div>
+</Show>
             <Link
               href="/assessment"
-              onClick={() => setMenuOpen(false)}
-              className={`transition ${pathname === "/assessment" ? "text-green-600 dark:text-green-400 font-semibold" : "text-slate-600 dark:text-gray-300"}`}
+              onClick={() => setIsOpen(false)}
+              className="flex w-full items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-400 text-slate-950 font-bold text-sm"
             >
-              Assessment
+              <span>Start Free</span>
+              <ArrowRight className="w-4 h-4" />
             </Link>
-
-            <Link
-              href="/contact"
-              onClick={() => setMenuOpen(false)}
-              className={`transition ${pathname === "/contact" ? "text-green-600 dark:text-green-400 font-semibold" : "text-slate-600 dark:text-gray-300"}`}
-            >
-              Contact
-            </Link>
-
-            {!isSignedIn && (
-              <SignInButton mode="modal">
-                <button className="bg-green-500 hover:bg-green-600 text-slate-900 rounded-xl py-3 font-semibold transition w-full">
-                  Sign In
-                </button>
-              </SignInButton>
-            )}
           </div>
         </div>
       )}
