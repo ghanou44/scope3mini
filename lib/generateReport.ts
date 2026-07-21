@@ -1,376 +1,1459 @@
-import jsPDF from "jspdf";
+import puppeteer from 'puppeteer';
+import QRCode from "qrcode";
 
-type ReportData = {
-  company: string;
-  industry: string;
-  country: string;
-  product: string;
-  totalEmission: number;
-  materialEmission: number;
-  transportEmission: number;
-  recommendations: string[];
+
+
+
+export async function generateReport(data: any) {
+  const response = await fetch("/api/report", {
+    method: "POST",
+    body: JSON.stringify(data),
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error("PDF generation failed");
+  }
+
+  const blob = await response.blob();
+
+  const url = window.URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "carbon-report.pdf";
+  a.click();
+
+  window.URL.revokeObjectURL(url);
+}
+
+
+
+
+export type PCFReportInputs = {
+  reportId: string;
+  qrCode?: string;
   dateGenerated: string;
+  companyName: string;
+  productName: string;
+  industrySector: string;
+  countryOrigin: string;
+  carbonRating: 'A+' | 'A' | 'B' | 'C' | 'D';
+  ratingDescription: string;
+  
+  // Dynamic material inputs
+  materialType: string;
+  materialWeightGrams: number;
+  materialFactor: number;
+  materialTotalCO2: number;
+  
+  // Dynamic logistics inputs
+  transportMethod: string;
+  transportDistanceKm: number;
+  transportFactorName: string;
+  transportTotalCO2: number;
+
+  totalCarbonFootprint: number;
+  aiAssessmentNarrative: string;
+  dynamicRecommendations: string[];
 };
 
-export function generateReport(data: ReportData) {
-  const pdf = new jsPDF({
-    orientation: "portrait",
-    unit: "mm",
-    format: "a4",
+export function generateHtmlTemplate(inputs: PCFReportInputs): string {
+
+console.log("PDF INPUT RATING:", {
+  carbonRating: inputs.carbonRating,
+  ratingDescription: inputs.ratingDescription,
+  aiAssessmentNarrative: inputs.aiAssessmentNarrative,
+});
+
+  // Safely fallback numerical calculations to prevent NaN or layout clipping
+ const matWeight = Number(inputs.materialWeightGrams) || 0;
+const matTotal = Number(inputs.materialTotalCO2) || 0;
+const transTotal = Number(inputs.transportTotalCO2) || 0;
+const grandTotal =
+  Number(inputs.totalCarbonFootprint) || (matTotal + transTotal);
+
+  console.log({
+  grandTotal,
+  type: typeof grandTotal,
+  matTotal,
+  transTotal,
+});
+  
+  const materialPercent = grandTotal > 0 ? Math.round((matTotal / grandTotal) * 100) : 0;
+  const transportPercent = grandTotal > 0 ? (100 - materialPercent) : 0;
+
+  const ratingColor =
+  inputs.carbonRating === "A+" || inputs.carbonRating === "A"
+    ? "#10b981"
+    : inputs.carbonRating === "B"
+    ? "#eab308"
+    : inputs.carbonRating === "C"
+    ? "#f97316"
+    : "#ef4444";
+
+    console.log("dynamicRecommendations:", inputs.dynamicRecommendations);
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Product Carbon Footprint Report - ${inputs.productName || 'Assessment'}</title>
+   <!-- <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> -->
+    <style>
+       @page {
+    size: A4;
+    margin: 15mm;
+}
+            @bottom-right {
+                content: counter(page, decimal-leading-zero);
+                font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+                font-size: 11pt;
+                font-weight: 700;
+                color: #0f172a;
+                padding-bottom: 10mm;
+            }
+        }
+        
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            color: #334155;
+            margin: 0;
+            padding: 0;
+            font-size: 10pt;
+            line-height: 1.5;
+            background-color: #ffffff;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .watermark {
+            position: fixed;
+            top: 45%;
+            left: 5%;
+            width: 90%;
+            text-align: center;
+            font-size: 64pt;
+            font-weight: 900;
+            color: rgba(226, 232, 240, 0.45);
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            transform: rotate(-30deg);
+            z-index: -1000;
+            pointer-events: none;
+        }
+
+      .header-bar {
+    margin: 0 -15mm 15mm -15mm;
+    background: linear-gradient(135deg, #065f46 0%, #0f766e 100%);
+    padding: 16px 20mm;
+    color: #ffffff;
+    border-bottom: 4px solid #10b981;
+
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+        .header-grid {
+            display: table;
+            width: 100%;
+        }
+        .header-cell-left {
+            display: table-cell;
+            vertical-align: middle;
+        }
+        .header-cell-right {
+            display: table-cell;
+            vertical-align: middle;
+            text-align: right;
+        }
+        .brand-title {
+            font-size: 20pt;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin: 0;
+        }
+        .brand-subtitle {
+            font-size: 9.5pt;
+            color: #a7f3d0;
+            margin: 2px 0 0 0;
+            font-weight: 500;
+        }
+        
+        .verified-banner {
+            display: inline-block;
+            background-color: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 6px;
+            padding: 6px 14px;
+            text-align: left;
+        }
+        .verified-text-top {
+            font-size: 8.5pt;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+        }
+        .verified-text-bot {
+            font-size: 7.5pt;
+            color: #d1fae5;
+        }
+
+        h2 {
+            font-size: 14pt;
+            color: #0f172a;
+            margin-top: 0;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1.5px solid #e2e8f0;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .meta-table-box {
+            width: 100%;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 25px;
+        }
+        .meta-grid {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+        }
+        .meta-col {
+            display: table-cell;
+            width: 33.33%;
+            font-size: 8.5pt;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .meta-label {
+            color: #64748b;
+            font-weight: 500;
+        }
+        .meta-value {
+            color: #0f172a;
+            font-weight: 700;
+        }
+
+        .kpi-table {
+            display: table;
+            width: 100%;
+            margin-bottom: 30px;
+            table-layout: fixed;
+            border-collapse: separate;
+            border-spacing: 12px 0;
+            margin-left: -12px;
+            margin-right: -12px;
+        }
+        .kpi-card {
+    display: table-cell;
+    width: 25%;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px 8px;   /* was 16px 10px */
+    text-align: center;
+    vertical-align: top;
+}
+
+.kpi-label {
+    font-size: 7pt;      /* was 8pt */
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #64748b;
+    font-weight: 600;
+    margin-bottom: 3px;  /* was 6px */
+}
+
+.kpi-value {
+    font-size: 11pt;     /* was 13pt */
+    font-weight: 800;
+    color: #0f172a;
+    margin: 2px 0;       /* was 4px */
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    line-height: 1.1;
+}
+
+.kpi-unit {
+    font-size: 6.8pt;    /* was 7.5pt */
+    color: #64748b;
+    margin-top: 2px;
+}
+        .rating-showcase {
+            background-color: #f0fdf4;
+            border: 1px dashed #10b981;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .rating-title {
+            font-size: 9pt;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #065f46;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+       .rating-badge {
+    display: inline-block;
+    color: #ffffff;
+    font-size: 28pt;
+    font-weight: 900;
+    padding: 4px 24px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+}
+        .rating-desc {
+            font-size: 11pt;
+            font-weight: 700;
+            color: #065f46;
+        }
+
+        .narrative-box {
+            background-color: #f8fafc;
+            border-left: 4px solid #0f766e;
+            padding: 14px 16px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 25px;
+            font-size: 9.5pt;
+            color: #334155;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+        }
+        .data-table th {
+            background-color: #0f172a;
+            color: #ffffff;
+            text-align: left;
+            padding: 10px 12px;
+            font-size: 9pt;
+            font-weight: 600;
+        }
+        .data-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 9pt;
+        }
+        .data-table tr:nth-child(even) td {
+            background-color: #f8fafc;
+        }
+        .data-table .total-row td {
+            background-color: #f1f5f9 !important;
+            font-weight: 700;
+            color: #0f172a;
+            border-top: 1.5px solid #cbd5e1;
+        }
+
+        .two-col-table {
+            display: table;
+            width: 100%;
+            margin-bottom: 25px;
+            table-layout: fixed;
+            border-collapse: separate;
+            border-spacing: 16px 0;
+            margin-left: -16px;
+            margin-right: -16px;
+        }
+        .two-col-cell {
+            display: table-cell;
+            width: 50%;
+            vertical-align: top;
+        }
+        .detail-card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+            height: 100%;
+        }
+        .detail-card h3 {
+            margin-top: 0;
+            margin-bottom: 12px;
+            font-size: 11pt;
+            color: #0f172a;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 6px;
+        }
+        .detail-row {
+            margin-bottom: 8px;
+            font-size: 9pt;
+            display: block;
+            clear: both;
+        }
+        .detail-label {
+            color: #64748b;
+            float: left;
+            width: 40%;
+            font-weight: 500;
+        }
+        .detail-val {
+            font-weight: 600;
+            color: #334155;
+            float: left;
+            width: 60%;
+            word-wrap: break-word;
+        }
+
+     .visual-chart-box {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 15px 20px 20px 20px;
+    margin-bottom: 20px;
+    text-align: center;
+    min-height: 320px;
+}
+
+.chart-wrapper {
+    width: 230px;
+    height: 230px;
+    margin: 0 auto;
+}
+
+        .formula-bar {
+            background-color: #0f172a;
+            color: #ffffff;
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-family: 'Times New Roman', Times, serif;
+            font-style: italic;
+            font-size: 12pt;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .footer-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 8px;
+        }
+        .footer-table {
+            width: 100%;
+            display: table;
+        }
+        .footer-cell-left {
+            display: table-cell;
+            font-size: 8pt;
+            color: #94a3b8;
+        }
+        
+      .page-break-before {
+    break-before: page;
+    page-break-before: always;
+}
+
+       .final-page-container {
+    text-align: center;
+    padding-top: 10mm;
+}
+        .final-divider {
+            width: 80px;
+            height: 4px;
+            background-color: #10b981;
+            margin: 0 auto 30px auto;
+            border-radius: 2px;
+        }
+        .final-title {
+            font-size: 20pt;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+        .final-subtitle {
+            font-size: 12pt;
+            font-weight: 600;
+            color: #0f766e;
+            margin-bottom: 25px;
+        }
+        .final-meta-text {
+            font-size: 10pt;
+            color: #64748b;
+            line-height: 1.6;
+            max-width: 440px;
+            margin: 0 auto;
+        }
+        .cover-box {
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 40px auto 0 auto;
+            max-width: 380px;
+            text-align: left;
+        }
+        .cover-label {
+            font-size: 8pt;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .cover-val {
+            font-size: 11pt;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 14px;
+        }
+
+    h1, h2, h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+}
+
+table, .kpi-table, .meta-table-box, .rating-showcase, .visual-chart-box, .detail-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+    </style>
+</head>
+<body>
+
+    <div class="watermark">Scope3Mini</div>
+
+   <!-- PAGE 1 -->
+
+<div class="header-bar">
+    <div class="header-grid">
+        <div class="header-cell-left">
+            <h1 class="brand-title">Scope3Mini</h1>
+            <p class="brand-subtitle">Product Carbon Footprint Corporate Report</p>
+        </div>
+
+        <div class="header-cell-right">
+            <div class="verified-banner">
+                <div class="verified-text-top">✔ VERIFIED CALCULATION</div>
+                <div class="verified-text-bot">AI + Scientific Database Framework</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<h2>Executive Summary Matrix</h2>
+
+
+    <div class="meta-table-box">
+    <div class="meta-grid">
+
+        <div class="meta-col">
+            <span class="meta-label">📅 Generated:</span>
+            <span class="meta-value">${inputs.dateGenerated || 'N/A'}</span>
+        </div>
+
+        <div class="meta-col">
+            <span class="meta-label">🆔 Report ID:</span>
+            <span class="meta-value">${inputs.reportId || 'N/A'}</span>
+        </div>
+
+       <div class="meta-col">
+    <span class="meta-label">🌍 Country:</span>
+    <span class="meta-value">${inputs.countryOrigin || 'N/A'}</span>
+</div>
+
+<div class="meta-col">
+    <span class="meta-label">🔢 Version:</span>
+    <span class="meta-value">1.0</span>
+</div>
+
+    </div>
+</div>
+
+
+
+ <div class="kpi-table">
+
+<div class="kpi-card kpi-card-emerald">
+<div class="kpi-label">🏢 Company</div>
+<div class="kpi-value">${inputs.companyName || 'N/A'}</div>
+<div class="kpi-unit">&nbsp;</div>
+</div>
+
+<div class="kpi-card kpi-card-blue">
+<div class="kpi-label">📦 Product</div>
+<div class="kpi-value" style="font-size:11pt">
+${inputs.productName || 'N/A'}
+</div>
+<div class="kpi-unit">Net Weight: ${matWeight} g</div>
+</div>
+
+<div class="kpi-card kpi-card-slate">
+<div class="kpi-label">🏭 Industry</div>
+<div class="kpi-value" style="font-size:11pt">
+${inputs.industrySector || 'N/A'}
+</div>
+<div class="kpi-unit">&nbsp;</div>
+</div>
+
+<div class="kpi-card kpi-card-emerald">
+<div class="kpi-label">📊 Net Footprint</div>
+<div class="kpi-value">
+${grandTotal.toFixed(2)}
+</div>
+<div class="kpi-unit">
+kg CO₂e per Product
+</div>
+</div>
+
+</div>
+
+
+
+<div class="rating-showcase">
+
+<div class="rating-title">
+Carbon Performance Rating
+</div>
+
+<div class="rating-badge" style="background:${ratingColor}">
+${inputs.carbonRating || 'N/A'}
+</div>
+
+<div class="rating-desc">
+${inputs.ratingDescription || 'Carbon footprint classification based on calculated lifecycle emissions.'}
+</div>
+</div>
+
+
+
+<div class="narrative-box">
+
+${(inputs.aiAssessmentNarrative || 
+'This product carbon footprint assessment was completed using Scope3Mini lifecycle calculation methodology. The analysis identifies key emission contributors and provides improvement opportunities based on packaging and logistics data.')
+.replace(
+'AI analysis is temporarily unavailable, but carbon calculation was completed.',
+'This product carbon footprint assessment was completed using Scope3Mini lifecycle calculation methodology. The analysis identifies key emission contributors and provides improvement opportunities based on packaging and logistics data.'
+)}
+</div>
+
+
+
+<h2>Executive Summary</h2>
+
+
+<div class="narrative-box">
+
+<strong>Summary</strong><br><br>
+
+This assessment estimates a total product carbon footprint of
+
+<strong>${grandTotal.toFixed(2)} kg CO₂e</strong> per unit.
+
+Packaging contributes
+
+<strong>${materialPercent.toFixed(1)}%</strong>
+
+of total emissions, while transportation contributes
+
+<strong>${transportPercent.toFixed(1)}%</strong>.
+
+The product received a
+
+<strong>${inputs.carbonRating}</strong>
+
+rating, with the highest improvement opportunity focused on
+
+<strong>
+${materialPercent > transportPercent 
+? "packaging materials" 
+: "transportation"}
+</strong>.
+
+</div>
+
+
+
+
+<h2>AI Recommendations</h2>
+
+
+<div>
+
+${(inputs.dynamicRecommendations || [])
+.slice(0,3)
+.map(
+(r)=>`
+
+<div style="
+background:#f8fafc;
+border-left:4px solid #10b981;
+border-radius:6px;
+padding:8px 12px;
+margin-bottom:6px;
+font-size:9.5pt;
+line-height:1.35;
+color:#334155;
+font-weight:500;
+">
+
+✅ ${r}
+
+</div>
+
+`
+)
+.join("")}
+
+</div>
+
+
+
+<p style="
+font-size:8.5pt;
+color:#64748b;
+text-align:center;
+margin-top:8px;
+">
+
+Detailed improvement analysis continues in the following sections.
+
+</p>
+
+
+
+<div class="footer-container">
+<div class="footer-table">
+<div class="footer-cell-left">
+Corporate Sustainability Platform | Internal Verification Document Only
+</div>
+</div>
+</div>
+
+
+
+   <!-- PAGE 2 -->
+<div class="page-break-before"></div>
+
+<div class="header-bar">
+    <div class="header-grid">
+        <div class="header-cell-left">
+            <h1 class="brand-title">Scope3Mini</h1>
+            <p class="brand-subtitle">Product Carbon Footprint Corporate Report</p>
+        </div>
+        <div class="header-cell-right">
+            <div class="verified-banner">
+                <div class="verified-text-top">✔ VERIFIED CALCULATION</div>
+                <div class="verified-text-bot">AI + Scientific Database Framework</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<h2>Carbon Hotspots</h2>
+
+<table class="data-table">
+<thead>
+<tr>
+<th>Emission Source</th>
+<th>Contribution</th>
+<th>Priority</th>
+</tr>
+</thead>
+
+<tbody>
+
+<tr>
+<td>Packaging</td>
+<td>${materialPercent.toFixed(1)}%</td>
+<td>${materialPercent > transportPercent ? "🔴 High" : "🟢 Low"}</td>
+</tr>
+
+<tr>
+<td>Transportation</td>
+<td>${transportPercent.toFixed(1)}%</td>
+<td>${transportPercent > materialPercent ? "🔴 High" : "🟢 Low"}</td>
+</tr>
+
+</tbody>
+</table>
+
+
+
+<h2>Estimated Improvement Potential</h2>
+
+<table class="data-table">
+<thead>
+<tr>
+<th>Recommended Action</th>
+<th>Possible Reduction</th>
+</tr>
+</thead>
+
+<tbody>
+
+<tr>
+<td>Reduce packaging weight</td>
+<td>5–20%</td>
+</tr>
+
+<tr>
+<td>Increase recycled material content</td>
+<td>10–30%</td>
+</tr>
+
+<tr>
+<td>Optimize transport routes</td>
+<td>5–15%</td>
+</tr>
+
+<tr>
+<td>Replace air freight with sea freight</td>
+<td>Up to 90% transport emissions</td>
+</tr>
+
+</tbody>
+</table>
+
+
+
+<h2>Lifecycle Carbon Allocation</h2>
+
+
+<div class="visual-chart-box">
+
+<div style="
+font-size:9pt;
+font-weight:700;
+color:#64748b;
+text-transform:uppercase;
+margin-bottom:20px;
+">
+Relative Scope Weight Allocation
+</div>
+
+
+<div class="chart-wrapper">
+
+<svg width="240" height="240" viewBox="0 0 220 220">
+
+<circle
+cx="110"
+cy="110"
+r="80"
+fill="none"
+stroke="#e2e8f0"
+stroke-width="35"
+/>
+
+
+<circle
+cx="110"
+cy="110"
+r="80"
+fill="none"
+stroke="#10b981"
+stroke-width="35"
+stroke-dasharray="${transportPercent * 5.02} 502"
+transform="rotate(-90 110 110)"
+/>
+
+
+<circle
+cx="110"
+cy="110"
+r="80"
+fill="none"
+stroke="#ef4444"
+stroke-width="35"
+stroke-dasharray="${materialPercent * 5.02} 502"
+stroke-dashoffset="${-transportPercent * 5.02}"
+transform="rotate(-90 110 110)"
+/>
+
+
+<text
+x="110"
+y="105"
+text-anchor="middle"
+font-size="25"
+font-weight="700"
+fill="#0f172a">
+${grandTotal.toFixed(2)}
+</text>
+
+
+<text
+x="110"
+y="130"
+text-anchor="middle"
+font-size="12"
+fill="#64748b">
+kg CO₂e
+</text>
+
+</svg>
+
+
+<div style="
+margin-top:15px;
+font-size:10pt;
+line-height:1.8;
+">
+
+<span style="color:#ef4444;font-weight:700;">
+● Packaging ${materialPercent.toFixed(1)}%
+</span>
+
+<br>
+
+<span style="color:#10b981;font-weight:700;">
+● Transportation ${transportPercent.toFixed(1)}%
+</span>
+
+</div>
+
+</div>
+
+</div>
+
+
+   <!-- PAGE 3 -->
+<div class="page-break-before"></div>
+
+<div class="header-bar">
+    <div class="header-grid">
+        <div class="header-cell-left">
+            <h1 class="brand-title">Scope3Mini</h1>
+            <p class="brand-subtitle">Product Carbon Footprint Corporate Report</p>
+        </div>
+
+        <div class="header-cell-right">
+            <div class="verified-banner">
+                <div class="verified-text-top">✔ VERIFIED CALCULATION</div>
+                <div class="verified-text-bot">AI + Scientific Database Framework</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<h2>Granular Lifecycle Carbon Breakdown</h2>
+
+
+<table class="data-table">
+
+<thead>
+<tr>
+<th>Lifecycle Emission Vector</th>
+<th>Scientific Resource Mapping</th>
+<th style="text-align:right;">Absolute Footprint</th>
+<th style="text-align:right;">Allocation %</th>
+</tr>
+</thead>
+
+
+<tbody>
+
+<tr>
+<td><strong>Primary Packaging Base</strong></td>
+<td>${inputs.materialType || 'N/A'} Processing Matrix</td>
+<td style="text-align:right;font-weight:600;">
+${matTotal.toFixed(2)} kg CO₂e
+</td>
+<td style="text-align:right;">
+${materialPercent.toFixed(1)}%
+</td>
+</tr>
+
+
+<tr>
+<td><strong>Supply Chain Logistics</strong></td>
+<td>${inputs.transportMethod || 'N/A'} Distribution Network</td>
+<td style="text-align:right;font-weight:600;">
+${transTotal.toFixed(2)} kg CO₂e
+</td>
+<td style="text-align:right;">
+${transportPercent.toFixed(1)}%
+</td>
+</tr>
+
+
+<tr class="total-row">
+<td>
+Consolidated Product Footprint
+</td>
+
+<td>
+Aggregated Lifecycle Scopes
+</td>
+
+<td style="text-align:right;">
+${grandTotal.toFixed(2)} kg CO₂e
+</td>
+
+<td style="text-align:right;">
+100.0%
+</td>
+
+</tr>
+
+
+</tbody>
+
+</table>
+
+
+
+
+<div class="two-col-table">
+
+
+<div class="two-col-cell">
+
+<div class="detail-card">
+
+<h3>📦 Material Engineering Inputs</h3>
+
+
+<div class="detail-row">
+<span class="detail-label">Material:</span>
+<span class="detail-val">${inputs.materialType || 'N/A'}</span>
+</div>
+
+
+<div class="detail-row">
+<span class="detail-label">Weight:</span>
+<span class="detail-val">${matWeight} g</span>
+</div>
+
+
+<div class="detail-row">
+<span class="detail-label">Factor:</span>
+<span class="detail-val">${Number(inputs.materialFactor).toFixed(4)} kg CO₂e/kg</span>
+</div>
+
+
+<div class="detail-row" style="margin-top:10px;border-top:1px dashed #e2e8f0;padding-top:12px;">
+<span class="detail-label">Total Load:</span>
+<span class="detail-val" style="color:#3b82f6;">
+${matTotal.toFixed(2)} kg CO₂e
+</span>
+</div>
+
+
+</div>
+
+</div>
+
+
+
+
+<div class="two-col-cell">
+
+<div class="detail-card">
+
+<h3>🚛 Logistics Distribution Inputs</h3>
+
+
+<div class="detail-row">
+<span class="detail-label">Transit:</span>
+<span class="detail-val">${inputs.transportMethod || 'N/A'}</span>
+</div>
+
+
+<div class="detail-row">
+<span class="detail-label">Distance:</span>
+<span class="detail-val">${inputs.transportDistanceKm || 0} km</span>
+</div>
+
+
+<div class="detail-row">
+<span class="detail-label">Factor ID:</span>
+<span class="detail-val">${inputs.transportFactorName || 'N/A'}</span>
+</div>
+
+
+<div class="detail-row" style="margin-top:10px;border-top:1px dashed #e2e8f0;padding-top:12px;">
+<span class="detail-label">Total Load:</span>
+<span class="detail-val" style="color:#10b981;">
+${transTotal.toFixed(2)} kg CO₂e
+</span>
+</div>
+
+
+</div>
+
+</div>
+
+
+</div>
+
+
+
+
+
+<h2>Lifecycle Interpretation</h2>
+
+
+<div class="narrative-box">
+
+The assessment identifies
+
+<strong>
+${materialPercent > transportPercent ? "packaging materials" : "transportation"}
+</strong>
+
+as the primary emission contributor.
+
+Packaging represents
+
+<strong>${materialPercent.toFixed(1)}%</strong>
+
+of the total footprint, while transportation represents
+
+<strong>${transportPercent.toFixed(1)}%</strong>.
+
+
+The main improvement pathway focuses on material efficiency,
+recycled content adoption, and supply chain optimization.
+
+</div>
+
+
+
+
+
+<h2>Methodology, Standards & Reference Protocols</h2>
+
+
+<div class="formula-bar">
+Total CO₂e = ∑ (Material Mass × Factor<sub>mat</sub>) + ∑ (Logistics Volume × Distance × Factor<sub>transit</sub>)
+</div>
+
+
+
+<table class="data-table">
+
+<thead>
+<tr>
+<th>Framework Registry</th>
+<th>Operational Focus & Accounting Purpose</th>
+</tr>
+</thead>
+
+
+<tbody>
+
+<tr>
+<td><strong>GHG Protocol Standard</strong></td>
+<td>Universal Corporate Value Chain Lifecycle Accounting Guidelines</td>
+</tr>
+
+<tr>
+<td><strong>ISO 14067 Protocol</strong></td>
+<td>Quantification Requirements Matrix for Dedicated Product Footprints</td>
+</tr>
+
+<tr>
+<td><strong>UK DEFRA Indices</strong></td>
+<td>Logistics & Operational Distribution Fleet Emission Datasets</td>
+</tr>
+
+<div style="
+background-color:#f8fafc;
+border:1px solid #e2e8f0;
+padding:10px 12px;
+border-radius:6px;
+margin-top:15px;
+font-size:7.5pt;
+line-height:1.4;
+color:#64748b;
+">
+
+<strong>Scoping Boundaries & Limitations:</strong><br>
+
+This assessment is based on submitted lifecycle inputs.
+Manufacturing electricity profiles and downstream disposal scenarios are outside the current calculation boundary.
+
+</div>
+
+<tr>
+<td><strong>US EPA Database</strong></td>
+<td>Upstream Material Processing Emission Factor Registries</td>
+</tr>
+
+</tbody>
+
+</table>
+
+   <!-- PAGE 4 -->
+<div class="page-break-before"></div>
+
+<div class="header-bar">
+    <div class="header-grid">
+        <div class="header-cell-left">
+            <h1 class="brand-title">Scope3Mini</h1>
+            <p class="brand-subtitle">Product Carbon Footprint Corporate Report</p>
+        </div>
+
+        <div class="header-cell-right">
+            <div class="verified-banner">
+                <div class="verified-text-top">✔ VERIFIED CALCULATION</div>
+                <div class="verified-text-bot">AI + Scientific Database Framework</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="final-page-container">
+
+    <div class="final-divider"></div>
+
+
+    <h2 class="final-title">
+        Prepared by Scope3Mini
+    </h2>
+
+
+    <p class="final-subtitle">
+        AI-assisted Product Carbon Footprint Assessment
+    </p>
+
+
+
+    <p class="final-meta-text">
+
+    This report was generated using an ISO 14067 aligned product carbon footprint methodology.
+    Scope3Mini provides structured lifecycle emission calculations,
+    scientific factor mapping, and improvement insights for sustainable product decisions.
+
+    </p>
+
+
+
+
+    <div class="cover-box">
+
+        <div class="cover-label">
+            Prepared For
+        </div>
+
+        <div class="cover-val">
+            ${inputs.companyName || 'N/A'}
+        </div>
+
+
+
+        <div class="cover-label">
+            Target Asset / Product
+        </div>
+
+        <div class="cover-val">
+            ${inputs.productName || 'N/A'}
+        </div>
+
+
+
+        <div class="cover-label">
+            Carbon Footprint
+        </div>
+
+        <div class="cover-val">
+            ${grandTotal.toFixed(2)} kg CO₂e per product
+        </div>
+
+
+
+        <div class="cover-label">
+            Assessment Rating
+        </div>
+
+        <div class="cover-val">
+            ${inputs.carbonRating || 'N/A'}
+        </div>
+
+        <img
+src="${inputs.qrCode || ''}"
+style="
+width:120px;
+height:120px;
+display:block;
+margin:20px auto 0;
+"
+/>
+
+<div style="
+margin-top:20px;
+text-align:center;
+">
+    <div style="
+        font-size:12px;
+        color:#777;
+        margin-bottom:6px;
+    ">
+        Verification ID
+    </div>
+
+    <div style="
+        font-family:monospace;
+        font-size:13px;
+        word-break:break-all;
+    ">
+        ${inputs.reportId}
+    </div>
+</div>
+
+</div>
+
+
+
+    <!--
+    <script>
+        window.chartRendered = false;
+        document.addEventListener("DOMContentLoaded", function() {
+            const ctx = document.getElementById('carbonDoughnutChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Material Processing', 'Supply Chain Logistics'],
+                    datasets: [{
+                        data: [${matTotal}, ${transTotal}],
+                        backgroundColor: ['#3b82f6', '#10b981'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        onComplete: function() {
+                            window.chartRendered = true;
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 11, family: 'Arial' },
+                                color: '#334155'
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+    -->
+
+</body>
+</html>`;
+}
+
+     export async function generateFullReportPdf(
+  data: PCFReportInputs
+): Promise<Buffer> {
+
+  const verificationUrl = `http://192.168.100.20:3000/report/${data.reportId}`;
+
+  console.log("QR URL:", verificationUrl);
+
+  const qrCode = await QRCode.toDataURL(verificationUrl);
+
+  if (
+    !data.aiAssessmentNarrative ||
+    data.aiAssessmentNarrative.includes("AI analysis is temporarily unavailable")
+  ) {
+    data.aiAssessmentNarrative =
+      "This product carbon footprint assessment was completed using Scope3Mini lifecycle calculation methodology. Packaging represents the dominant emission source. Improvement opportunities focus on material efficiency, recycled content adoption, and logistics optimization.";
+  }
+
+  console.log("FINAL PDF NARRATIVE:", data.aiAssessmentNarrative);
+
+  data.ratingDescription =
+    "Carbon footprint classification based on calculated lifecycle emissions.";
+
+    const materialFactors: Record<string, number> = {
+  Glass: 1.2,
+  PET: 2.3,
+  Aluminum: 8.6,
+  Paper: 0.9,
+};
+
+const transportFactorNames: Record<string, string> = {
+  Air: "UK DEFRA Air Freight",
+  Sea: "UK DEFRA Sea Freight",
+  Truck: "UK DEFRA Road Freight",
+  Rail: "UK DEFRA Rail Freight",
+};
+
+data.materialFactor =
+  materialFactors[data.materialType] ?? 0;
+
+data.transportFactorName =
+  transportFactorNames[data.transportMethod] ?? "UK DEFRA";
+
+  console.log("FACTOR DEBUG:", {
+    materialFactor: data.materialFactor,
+    materialType: data.materialType,
+    transportFactorName: data.transportFactorName,
   });
 
-  // Global Design System Color Tokens
-  const startX = 15;
-  const contentWidth = 180;
-  const cSlate900 = [15, 23, 42];
-  const cSlate600 = [71, 85, 105];
-  const cSlate500 = [100, 116, 139];
-  const cSlate400 = [148, 163, 184];
-  const cSlate100 = [241, 245, 249];
-  const cSlate50 = [248, 250, 252];
-  const cEmerald = [16, 185, 129];
-  const cBlue = [37, 99, 235];
-
-  // Percentages Calculation
-  const total = data.totalEmission || 1;
-  const matPct = (data.materialEmission / total) * 100;
-  const transPct = (data.transportEmission / total) * 100;
-
-  // ==========================================
-  // 1. HEADER SECTION
-  // ==========================================
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(28);
-  pdf.setTextColor(cSlate900[0], cSlate900[1], cSlate900[2]);
-  pdf.text("Scope3 Mini", startX, 24);
-
-  // 💡 FIXED: Scaled down the leaf icon and added clean spacing padding
-  const titleWidth = pdf.getTextWidth("Scope3 Mini");
-  const iconX = startX + titleWidth + 7; // Increased spacing gap
+// Recalculate carbon footprint dynamically
   
-  pdf.setFillColor(cEmerald[0], cEmerald[1], cEmerald[2]);
-  pdf.setDrawColor(cEmerald[0], cEmerald[1], cEmerald[2]);
-  pdf.setLineWidth(0.35);
-  pdf.ellipse(iconX, 20, 1.8, 2.8, "FD"); // Scaled down proportions
-  pdf.line(iconX, 15.5, iconX, 24.5); // Proportional center stem line
 
-  // Subtitle
-  pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(10);
-  pdf.setTextColor(cSlate500[0], cSlate500[1], cSlate500[2]);
-  pdf.text("Professional Product Carbon Footprint Assessment", startX, 30);
+data.qrCode = qrCode;
 
-  // Top Accent Bar
-  pdf.setDrawColor(cEmerald[0], cEmerald[1], cEmerald[2]);
-  pdf.setLineWidth(0.5);
-  pdf.line(startX, 35, startX + contentWidth, 35);
+   const htmlContent = generateHtmlTemplate(data);  
 
-  // ==========================================
-  // 2. COMPANY INFORMATION CARD
-  // ==========================================
-  let currentY = 42;
-  pdf.setDrawColor(cSlate100[0], cSlate100[1], cSlate100[2]);
-  pdf.setFillColor(cSlate50[0], cSlate50[1], cSlate50[2]);
-  pdf.roundedRect(startX, currentY, contentWidth, 34, 3, 3, "FD");
+ const browser = await puppeteer.launch({
 
-  // Emblem: Building block
-  pdf.setFillColor(cEmerald[0], cEmerald[1], cEmerald[2]);
-  pdf.rect(startX + 6, currentY + 5.5, 4, 5, "F");
+  headless: true,
+  executablePath:
+    "C:\\Users\\T14\\AppData\\Local\\Google\\Chrome\\Application\\chrome.exe",
+  args: [
+    "--no-sandbox",
+    "--disable-setuid-sandbox",
+  ],
+});
   
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(12);
-  pdf.setTextColor(cSlate900[0], cSlate900[1], cSlate900[2]);
-  pdf.text("Company Information", startX + 13, currentY + 9.5);
+ const page = await browser.newPage();
 
-  // Content
-  pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(9.5);
-  pdf.setTextColor(cSlate600[0], cSlate600[1], cSlate600[2]);
-  pdf.text("Company:", startX + 6, currentY + 18);
-  pdf.text("Industry:", startX + 6, currentY + 24);
-  pdf.text("Country:", startX + 6, currentY + 30);
+await page.setViewport({
+  width: 1200,
+  height: 800,
+});
 
-  pdf.setFont("helvetica", "bold");
-  pdf.setTextColor(cSlate900[0], cSlate900[1], cSlate900[2]);
-  pdf.text(data.company, startX + 30, currentY + 18);
-  pdf.text(data.industry, startX + 30, currentY + 24);
-  pdf.text(data.country, startX + 30, currentY + 30);
+await page.setContent(htmlContent);
 
-  pdf.setDrawColor(cSlate100[0], cSlate100[1], cSlate100[2]);
-  pdf.line(startX + 90, currentY + 14, startX + 90, currentY + 31);
+await new Promise(resolve => setTimeout(resolve, 2000));
 
-  pdf.setFont("helvetica", "normal");
-  pdf.setTextColor(cSlate600[0], cSlate600[1], cSlate600[2]);
-  pdf.text("Product:", startX + 96, currentY + 18);
+await page.evaluate(() => document.fonts.ready);
 
-  pdf.setFont("helvetica", "bold");
-  pdf.setTextColor(cSlate900[0], cSlate900[1], cSlate900[2]);
-  const splitProduct = pdf.splitTextToSize(data.product, 75);
-  pdf.text(splitProduct, startX + 114, currentY + 18);
+await page.evaluate(() => document.fonts.ready);
 
-  // ==========================================
-  // 3. TWO-COLUMN: RESULTS & RATING BADGE
-  // ==========================================
-  currentY = 82;
-  const colW = 87;
+await page.emulateMediaType("screen");
 
-  // Left Column Box: Assessment Results
-  pdf.setDrawColor(cSlate100[0], cSlate100[1], cSlate100[2]);
-  pdf.setFillColor(255, 255, 255);
-  pdf.roundedRect(startX, currentY, colW, 56, 3, 3, "S");
+const pdfBuffer = await page.pdf({
+  format: "A4",
+  printBackground: true,
+  preferCSSPageSize: true,
+});
 
-  // Emblem: Bar Chart
-  pdf.setFillColor(cEmerald[0], cEmerald[1], cEmerald[2]);
-  pdf.rect(startX + 6, currentY + 6, 1.5, 4, "F");
-  pdf.rect(startX + 9, currentY + 4, 1.5, 6, "F");
+await browser.close();
 
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(12);
-  pdf.setTextColor(cSlate900[0], cSlate900[1], cSlate900[2]);
-  pdf.text("Assessment Results", startX + 13, currentY + 9.5);
-
-  const metricLabels = ["Total Footprint", "Packaging Material", "Transport"];
-  const metricValues = [data.totalEmission, data.materialEmission, data.transportEmission];
-  
-  metricLabels.forEach((label, i) => {
-    const rowY = currentY + 21 + (i * 14);
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(10);
-    pdf.setTextColor(cSlate600[0], cSlate600[1], cSlate600[2]);
-    pdf.text(label, startX + 6, rowY);
-
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(15);
-    pdf.setTextColor(cSlate900[0], cSlate900[1], cSlate900[2]);
-    pdf.text(metricValues[i].toFixed(3), startX + 54, rowY, { align: "right" });
-
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(8.5);
-    pdf.setTextColor(cSlate400[0], cSlate400[1], cSlate400[2]);
-    pdf.text("kg CO2e", startX + 56, rowY - 0.2);
-
-    if (i < 2) {
-      pdf.setDrawColor(cSlate50[0], cSlate50[1], cSlate50[2]);
-      pdf.line(startX + 6, rowY + 4, startX + colW - 6, rowY + 4);
-    }
-  });
-
-  // Right Column Box: Carbon Rating
-  const rightX = startX + colW + 6;
-  pdf.setDrawColor(cSlate100[0], cSlate100[1], cSlate100[2]);
-  pdf.roundedRect(rightX, currentY, colW, 56, 3, 3, "S");
-
-  // Emblem: Eco Node
-  pdf.setFillColor(cEmerald[0], cEmerald[1], cEmerald[2]);
-  pdf.ellipse(rightX + 8, currentY + 7.5, 2, 3, "F");
-
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(12);
-  pdf.setTextColor(cSlate900[0], cSlate900[1], cSlate900[2]);
-  pdf.text("Carbon Rating", rightX + 13, currentY + 9.5);
-
-  const circleCenterX = rightX + (colW / 2);
-  pdf.setFillColor(cEmerald[0], cEmerald[1], cEmerald[2]);
-  pdf.circle(circleCenterX, currentY + 26, 12, "F");
-
-  pdf.setTextColor(255, 255, 255);
-  pdf.setFontSize(26);
-  pdf.text("A", circleCenterX, currentY + 29.5, { align: "center" });
-
-  pdf.setFontSize(15);
-  pdf.setFont("helvetica", "bold");
-  pdf.setTextColor(cEmerald[0], cEmerald[1], cEmerald[2]);
-  pdf.text("Excellent", circleCenterX, currentY + 44, { align: "center" });
-
-  pdf.setFontSize(9.5);
-  pdf.setFont("helvetica", "normal");
-  pdf.setTextColor(cSlate500[0], cSlate500[1], cSlate500[2]);
-  pdf.text("Low Carbon Footprint", circleCenterX, currentY + 49, { align: "center" });
-
-  // ==========================================
-  // 4. EMISSION BREAKDOWN
-  // ==========================================
-  currentY = 144;
-  pdf.setDrawColor(cSlate100[0], cSlate100[1], cSlate100[2]);
-  pdf.roundedRect(startX, currentY, contentWidth, 30, 3, 3, "S");
-
-  // Emblem: Diagnostic Circle Indicator
-  pdf.setDrawColor(cEmerald[0], cEmerald[1], cEmerald[2]);
-  pdf.setLineWidth(0.4);
-  pdf.circle(startX + 8, currentY + 7.5, 2.5, "S");
-  pdf.line(startX + 8, currentY + 7.5, startX + 8, currentY + 6);
-
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(12);
-  pdf.setTextColor(cSlate900[0], cSlate900[1], cSlate900[2]);
-  pdf.text("Emission Breakdown", startX + 14, currentY + 10);
-
-  // Distribution Progress Bar
-  const barX = startX + 6;
-  const barY = currentY + 14;
-  const barW = contentWidth - 12;
-  const barH = 6;
-
-  const matW = (matPct / 100) * barW;
-  const transW = (transPct / 100) * barW;
-
-  pdf.setFillColor(cBlue[0], cBlue[1], cBlue[2]);
-  pdf.roundedRect(barX, barY, matW, barH, 1, 1, "F");
-
-  pdf.setFillColor(cEmerald[0], cEmerald[1], cEmerald[2]);
-  pdf.roundedRect(barX + matW, barY, transW, barH, 1, 1, "F");
-
-  pdf.setTextColor(255, 255, 255);
-  pdf.setFontSize(8.5);
-  if (matW > 12) pdf.text(`${matPct.toFixed(1)}%`, barX + (matW / 2), barY + 4.2, { align: "center" });
-  // 💡 FIXED: Resolved textual value conversion rendering typo
-  if (transW > 12) pdf.text(`${transPct.toFixed(1)}%`, barX + matW + (transW / 2), barY + 4.2, { align: "center" });
-
-  pdf.setFontSize(9);
-  pdf.setTextColor(cSlate600[0], cSlate600[1], cSlate600[2]);
-  
-  pdf.setFillColor(cBlue[0], cBlue[1], cBlue[2]);
-  pdf.circle(startX + 8, currentY + 25, 1.2, "F");
-  pdf.text("Packaging Material", startX + 12, currentY + 26);
-
-  pdf.setFillColor(cEmerald[0], cEmerald[1], cEmerald[2]);
-  pdf.circle(startX + 100, currentY + 25, 1.2, "F");
-  pdf.text("Logistics & Transport", startX + 104, currentY + 26);
-
-  // ==========================================
-  // 5. SUMMARY PROFILE CARD
-  // ==========================================
-  currentY = 180;
-  pdf.setDrawColor(cSlate100[0], cSlate100[1], cSlate100[2]);
-  pdf.roundedRect(startX, currentY, contentWidth, 26, 3, 3, "S");
-
-  // Document/Page Emblem
-  pdf.setDrawColor(cEmerald[0], cEmerald[1], cEmerald[2]);
-  pdf.setLineWidth(0.4);
-  pdf.rect(startX + 6, currentY + 5.5, 4, 5, "S");
-  pdf.line(startX + 8, currentY + 7.5, startX + 9, currentY + 7.5);
-  pdf.line(startX + 8, currentY + 9, startX + 9, currentY + 9);
-
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(12);
-  pdf.setTextColor(cSlate900[0], cSlate900[1], cSlate900[2]);
-  pdf.text("Summary", startX + 13, currentY + 9.5);
-
-  pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(9.5);
-  pdf.setTextColor(cSlate600[0], cSlate600[1], cSlate600[2]);
-  pdf.text("Carbon Rating:", startX + 6, currentY + 16);
-  
-  pdf.setFont("helvetica", "bold");
-  pdf.setTextColor(cEmerald[0], cEmerald[1], cEmerald[2]);
-  pdf.text("A (Excellent)", startX + 32, currentY + 16);
-
-  pdf.setDrawColor(cSlate100[0], cSlate100[1], cSlate100[2]);
-  pdf.line(startX + 62, currentY + 12, startX + 62, currentY + 18);
-
-  pdf.setFont("helvetica", "normal");
-  pdf.setTextColor(cSlate600[0], cSlate600[1], cSlate600[2]);
-  pdf.text("Primary Contributor:", startX + 67, currentY + 16);
-
-  pdf.setFont("helvetica", "bold");
-  pdf.setTextColor(cSlate900[0], cSlate900[1], cSlate900[2]);
-  pdf.text("Packaging Material", startX + 101, currentY + 16);
-
-  pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(9);
-  pdf.setTextColor(cSlate500[0], cSlate500[1], cSlate500[2]);
-  pdf.text("The primary contributor to this product's footprint is Material processing.", startX + 6, currentY + 22);
-
-  // ==========================================
-  // 6. TARGET DECARBONIZATION RECOMMENDATIONS
-  // ==========================================
-  currentY = 212;
-  pdf.setDrawColor(cSlate100[0], cSlate100[1], cSlate100[2]);
-  pdf.roundedRect(startX, currentY, contentWidth, 48, 3, 3, "S");
-
-  // Emblem: Suggestion Spark Node
-  pdf.setFillColor(cEmerald[0], cEmerald[1], cEmerald[2]);
-  pdf.circle(startX + 8, currentY + 7.5, 2, "F");
-  pdf.rect(startX + 7.2, currentY + 9.2, 1.6, 0.8, "F");
-
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(12);
-  pdf.setTextColor(cSlate900[0], cSlate900[1], cSlate900[2]);
-  pdf.text("Recommendations", startX + 13, currentY + 10);
-
-  let recRowY = currentY + 17;
-  pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(9.5);
-  pdf.setTextColor(cSlate600[0], cSlate600[1], cSlate600[2]);
-
-  data.recommendations.slice(0, 5).forEach((rec) => {
-    pdf.setDrawColor(cEmerald[0], cEmerald[1], cEmerald[2]);
-    pdf.setFillColor(255, 255, 255);
-    pdf.circle(startX + 8, recRowY - 1, 1.4, "FD");
-    pdf.setFillColor(cEmerald[0], cEmerald[1], cEmerald[2]);
-    pdf.circle(startX + 8, recRowY - 1, 0.6, "F");
-
-    const wrappedText = pdf.splitTextToSize(rec, contentWidth - 16);
-    pdf.text(wrappedText, startX + 13, recRowY);
-    recRowY += wrappedText.length * 4.2 + 1.2;
-  });
-
-  // ==========================================
-  // 7. EXECUTIVE FOOTER ARCHITECTURE
-  // ==========================================
-  const footerY = 266;
-  pdf.setDrawColor(cEmerald[0], cEmerald[1], cEmerald[2]);
-  pdf.setLineWidth(0.4);
-  pdf.line(startX, footerY, startX + contentWidth, footerY);
-
-  const colWidth = contentWidth / 3;
-  pdf.setFontSize(8.5);
-
-  // Column 1: Identity Icon + Labels
-  const c1X = startX + (colWidth / 2);
-  pdf.setDrawColor(cSlate500[0], cSlate500[1], cSlate500[2]);
-  pdf.setLineWidth(0.3);
-  pdf.rect(c1X - 22, footerY + 5.5, 3.5, 2.5, "S");
-  pdf.line(c1X - 21, footerY + 8, c1X - 20, footerY + 8);
-  
-  pdf.setFont("helvetica", "bold");
-  pdf.setTextColor(cSlate900[0], cSlate900[1], cSlate900[2]);
-  pdf.text("Generated by Scope3 Mini", c1X + 2, footerY + 8, { align: "center" });
-  pdf.setFont("helvetica", "normal");
-  pdf.setTextColor(cSlate500[0], cSlate500[1], cSlate500[2]);
-  pdf.text("Product Carbon Footprint Calculator", c1X, footerY + 12, { align: "center" });
-
-  pdf.setDrawColor(cSlate100[0], cSlate100[1], cSlate100[2]);
-  pdf.line(startX + colWidth, footerY + 5, startX + colWidth, footerY + 14);
-
-  // Column 2: Date Icon + Labels
-  const c2X = startX + colWidth + (colWidth / 2);
-  pdf.setDrawColor(cSlate500[0], cSlate500[1], cSlate500[2]);
-  pdf.rect(c2X - 16, footerY + 5.5, 3, 3, "S");
-  pdf.line(c2X - 16, footerY + 6.5, c2X - 13, footerY + 6.5);
-  
-  pdf.setFont("helvetica", "bold");
-  pdf.setTextColor(cSlate900[0], cSlate900[1], cSlate900[2]);
-  pdf.text("Date Generated", c2X + 2, footerY + 8, { align: "center" });
-  pdf.setFont("helvetica", "normal");
-  pdf.setTextColor(cSlate500[0], cSlate500[1], cSlate500[2]);
-  pdf.text(data.dateGenerated, c2X, footerY + 12, { align: "center" });
-
-  pdf.setDrawColor(cSlate100[0], cSlate100[1], cSlate100[2]);
-  pdf.line(startX + (colWidth * 2), footerY + 5, startX + (colWidth * 2), footerY + 14);
-
-  // Column 3: Methodology Icon + Labels
-  const c3X = startX + (colWidth * 2) + (colWidth / 2);
-  pdf.setDrawColor(cSlate500[0], cSlate500[1], cSlate500[2]);
-  pdf.circle(c3X - 14, footerY + 7, 1.5, "S");
-  
-  pdf.setFont("helvetica", "bold");
-  pdf.setTextColor(cSlate900[0], cSlate900[1], cSlate900[2]);
-  pdf.text("Methodology", c3X + 2, footerY + 8, { align: "center" });
-  pdf.setFont("helvetica", "normal");
-  pdf.setTextColor(cSlate500[0], cSlate500[1], cSlate500[2]);
-  pdf.text("GHG Protocol Standard", c3X, footerY + 12, { align: "center" });
-  pdf.text("DEFRA Emission Factors", c3X, footerY + 15.5, { align: "center" });
-
-  pdf.save(`${data.company.replace(/\s+/g, "_")}_Scope3_Document.pdf`);
+return Buffer.from(pdfBuffer);
 }

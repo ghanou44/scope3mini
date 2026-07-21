@@ -1,6 +1,6 @@
 "use client";
 import Navbar from "@/components/Navbar";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Select from "react-select";
 import { countriesList } from "@/lib/countries";
 import {
@@ -13,9 +13,12 @@ import {
 import { Pie } from "react-chartjs-2";
 import ChartDataLabels from "chartjs-plugin-datalabels";
 import { useUser, SignInButton } from "@clerk/nextjs";
-import { generateReport } from "@/lib/generateReport";
+
 import Background from "@/components/Background";
 import EmissionChart from "@/components/EmissionChart";
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
+import { materialFactors } from "@/lib/emissionFactors";
 
 ChartJS.register(
   ArcElement,
@@ -74,11 +77,91 @@ const [transport, setTransport] = useState("");
 const [distance, setDistance] = useState("");
 
 const [result, setResult] = useState<any>(null);
-const [report, setReport] = useState<any>(null);
+
+const [reportId, setReportId] = useState("");
+
+const [report, setReport] = useState<{
+  rating: string;
+  assessment: string;
+  recommendations: string[];
+} | null>(null);
 const [totalEmission, setTotalEmission] = useState("");
 const [materialEmission, setMaterialEmission] = useState("");
 const [transportEmission, setTransportEmission] = useState("");
-const { isSignedIn } = useUser();
+const { user, isSignedIn } = useUser();
+
+  useEffect(() => {
+  async function loadProfile() {
+    if (!user) return;
+
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("user_id", user.id)
+      .single();
+
+    if (error || !data) return;
+
+    console.log(data.country);
+
+    setCompanyName((prev) => prev || data.company_name || "");
+    setIndustry((prev) => prev || data.industry || "");
+    setCountry((prev) => prev || data.country || "");
+    setEmployees((prev) => prev || data.employees || "");
+    setDescription((prev) => prev || data.description || "");
+  }
+
+  loadProfile();
+}, [user]);
+
+const carbonRating = report
+  ? {
+     grade: report.rating,
+
+text:
+  report.rating === "A+"
+    ? "Excellent"
+    : report.rating === "A"
+    ? "Very Good"
+    : report.rating === "B"
+    ? "Good"
+    : report.rating === "C"
+    ? "Average"
+    : "Needs Improvement",
+
+subtitle:
+  report.rating === "A+"
+    ? "Very Low Carbon Footprint"
+    : report.rating === "A"
+    ? "Low Carbon Footprint"
+    : report.rating === "B"
+    ? "Moderate Carbon Footprint"
+    : report.rating === "C"
+    ? "High Carbon Footprint"
+    : "Very High Carbon Footprint",
+
+textColor:
+  report.rating === "A+" || report.rating === "A"
+    ? "text-green-400"
+    : report.rating === "B"
+    ? "text-lime-400"
+    : report.rating === "C"
+    ? "text-yellow-400"
+    : "text-orange-400",
+
+badgeColor:
+  report.rating === "A+"
+    ? "bg-emerald-500"
+    : report.rating === "A"
+    ? "bg-green-500"
+    : report.rating === "B"
+    ? "bg-blue-500"
+    : report.rating === "C"
+    ? "bg-yellow-500"
+    : "bg-red-500",
+    }
+  : null;
+
 const packagingPercentage =
   Number(totalEmission) > 0
     ? ((Number(materialEmission) / Number(totalEmission)) * 100).toFixed(1)
@@ -89,6 +172,7 @@ const transportPercentage =
     ? ((Number(transportEmission) / Number(totalEmission)) * 100).toFixed(1)
     : "0";
 const [loading, setLoading] = useState(false);
+const router = useRouter();
 const [errors, setErrors] = useState({
   companyName: "",
   productName: "",
@@ -101,6 +185,28 @@ const [errors, setErrors] = useState({
   transport: "",
   distance: "",
 });
+
+
+const handleReportPayment = async () => {
+  const response = await fetch("/api/checkout", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      reportId: reportId,
+    }),
+  });
+
+  const data = await response.json();
+
+  if (data.url) {
+    window.location.href = data.url;
+  }
+};
+
+
+
   async function handleClick() {
   const newErrors = {
     companyName: "",
@@ -166,6 +272,9 @@ setLoading(true);
 setResult("");
 
 try {
+
+  const newReportId = crypto.randomUUID();
+setReportId(newReportId);
   const response = await fetch("/api/analyze", {
     method: "POST",
     headers: {
@@ -188,11 +297,67 @@ try {
 
 console.log(data.report);
 
-setReport(data.report);
+setReport({
+  ...data.report,
+
+  company_name: companyName,
+  product_name: productName,
+  country,
+  industry,
+
+  total_emission: data.totalEmission,
+  material_emission: data.materialEmission,
+  transport_emission: data.transportEmission,
+
+  materialType: data.materialType,
+  materialWeightGrams: data.materialWeightGrams,
+  materialFactor: data.materialFactor,
+
+  transportMethod: data.transportMethod,
+  transportDistanceKm: data.transportDistanceKm,
+  transportFactorName: data.transportFactorName,
+});
+
+
 setResult(true);
 setTotalEmission(data.totalEmission);
 setMaterialEmission(data.materialEmission);
 setTransportEmission(data.transportEmission);
+
+console.log(data);
+console.log(data.rating);
+
+    await supabase.from("reports").insert([
+  {
+     report_id: newReportId,
+    user_id: user?.id,
+    company_name: companyName,
+    product_name: productName,
+    country: country,
+
+    material: material,
+    weight: weight,
+    transport: transport,
+    distance: distance,
+
+    total_emission: data.totalEmission,
+    rating: data.report.rating ?? "N/A",
+
+    assessment: data.report.assessment,
+    recommendations: data.report.recommendations,
+
+    material_emission: data.materialEmission,
+transport_emission: data.transportEmission,
+
+payment_status: "paid",
+payment_id: null,
+
+
+  },
+]);
+
+// Go to the dashboard after a successful analysis
+// router.push("/dashboard");
 } catch (error) {
   setResult("Something went wrong.");
 } finally {
@@ -263,47 +428,8 @@ const pieData = {
     },
   ],
 };
-const getCarbonRating = (emission: number) => {
-  if (emission <= 0.20) {
-    return {
-      grade: "A",
-      color: "text-green-400",
-      text: "Excellent",
-    };
-  }
 
-  if (emission <= 0.50) {
-    return {
-      grade: "B",
-      color: "text-lime-400",
-      text: "Good",
-    };
-  }
 
-  if (emission <= 1) {
-    return {
-      grade: "C",
-      color: "text-yellow-400",
-      text: "Average",
-    };
-  }
-
-  if (emission <= 2) {
-    return {
-      grade: "D",
-      color: "text-orange-400",
-      text: "High",
-    };
-  }
-
-  return {
-    grade: "E",
-    color: "text-red-500",
-    text: "Very High",
-  };
-};
-
-const carbonRating = getCarbonRating(Number(totalEmission));
   return (
     <main className="relative min-h-screen pt-32">
   <Background />
@@ -373,8 +499,9 @@ Basic information about your business.
 <Select
   instanceId="country-select"
   options={countriesList}
-value={countriesList.find(c => c.value === country)}
-  onChange={(selected) => setCountry(selected?.value || "")}
+value={countriesList.find(
+  (c) => c.value.trim().toLowerCase() === country.trim().toLowerCase()
+) ?? null}  onChange={(selected) => setCountry(selected?.value || "")}
   placeholder="Search country..."
   isSearchable
   styles={{
@@ -471,6 +598,7 @@ menuPortalTarget={typeof window !== "undefined" ? document.body : null}
     placeholder="Number of Employees *"
     value={employees}
     onChange={(e) => setEmployees(e.target.value)}
+    onWheel={(e) => e.currentTarget.blur()}
     className="w-full p-4 rounded-lg bg-slate-100 text-black mb-4"
 />
 {errors.employees && (
@@ -533,6 +661,7 @@ menuPortalTarget={typeof window !== "undefined" ? document.body : null}
   placeholder="Package Weight (grams)"
   value={weight}
   onChange={(e) => setWeight(e.target.value)}
+  onWheel={(e) => e.currentTarget.blur()}
   className="w-full p-4 rounded-lg bg-slate-100 text-black mb-1"
 />
 
@@ -594,6 +723,7 @@ Shipping method and distance.
   placeholder="Transport Distance (km)"
   value={distance}
   onChange={(e) => setDistance(e.target.value)}
+  onWheel={(e) => e.currentTarget.blur()}
 className="w-full p-4 rounded-lg bg-slate-100 text-black mb-4"
 />
 {errors.distance && (
@@ -628,31 +758,32 @@ We manufacture office furniture, employ 25 people, and deliver products across F
 )}
 </div>
 
-  
+ {Object.values(errors).some((error) => error !== "") && (
+  <div className="mb-4 rounded-lg bg-red-100 border border-red-300 p-3 text-red-700 font-medium">
+    ⚠️ Please fill in all required fields before analyzing.
+  </div>
+)}
 
-        <button
+      <button
   onClick={handleClick}
   disabled={loading}
-  className={`
+  className="
     w-full
-    py-4
-    rounded-xl
+    bg-green-600
+    hover:bg-green-700
+    disabled:bg-gray-600
     text-white
     font-bold
     text-lg
+    py-4
+    rounded-xl
     shadow-lg
-    transition-all
+    transition
     duration-300
-    hover:scale-[1.02]
-    mt-6
-    ${
-      loading
-        ? "bg-gray-500 cursor-not-allowed"
-        : "bg-blue-600 hover:bg-blue-700"
-    }
-  `}
+    mt-8
+  "
 >
-  {loading ? "Analyzing..." : "Analyze Sustainability"}
+  {loading ? "⏳ Analyzing..." : "🌍 Analyze Sustainability"}
 </button>
         {loading && (
   <p className="mt-6 text-gray-300">
@@ -725,38 +856,39 @@ We manufacture office furniture, employ 25 people, and deliver products across F
 
   <div className="mt-4 flex items-center justify-center gap-5">
 
-    <div
-  className={`w-24 h-24 rounded-full flex items-center justify-center text-5xl font-extrabold shadow-lg
-      ${
-        carbonRating.grade === "A"
-          ? "bg-green-600"
-          : carbonRating.grade === "B"
-          ? "bg-green-500"
-          : carbonRating.grade === "C"
-          ? "bg-yellow-500"
-          : carbonRating.grade === "D"
-          ? "bg-orange-500"
-          : "bg-red-600"
-      }`}
-    >
-      {carbonRating.grade}
-    </div>
+   <div
+  className={`w-24 h-24 rounded-full flex items-center justify-center text-5xl font-extrabold shadow-lg text-white ${
+    carbonRating!.grade === "A+"
+      ? "bg-emerald-500"
+      : carbonRating!.grade === "A"
+      ? "bg-green-600"
+      : carbonRating!.grade === "B"
+      ? "bg-lime-500"
+      : carbonRating!.grade === "C"
+      ? "bg-yellow-500"
+      : carbonRating!.grade === "D"
+      ? "bg-orange-500"
+      : "bg-red-600"
+  }`}
+>
+  {carbonRating!.grade}
+</div>
 
     <div className="text-left">
-      <p className={`text-3xl font-bold ${carbonRating.color}`}>
-  {carbonRating.text}
+    <p className={`text-3xl font-bold ${carbonRating!.textColor}`}>
+  {carbonRating!.text}
 </p>
 
 <p className="text-gray-400 mt-2">
-  {carbonRating.grade === "A"
+  {carbonRating!.grade === "A+"
     ? "Excellent environmental performance"
-    : carbonRating.grade === "B"
+    : carbonRating!.grade === "A"
     ? "Low carbon footprint"
-    : carbonRating.grade === "C"
-    ? "Average emissions"
-    : carbonRating.grade === "D"
-    ? "Needs improvement"
-    : "High carbon footprint"}
+    : carbonRating!.grade === "B"
+    ? "Moderate carbon footprint"
+    : carbonRating!.grade === "C"
+    ? "High carbon footprint"
+    : "Very high carbon footprint"}
 </p>
 
     </div>
@@ -899,31 +1031,45 @@ We manufacture office furniture, employ 25 people, and deliver products across F
 
  {isSignedIn ? (
   <>
-      <button
-  onClick={() => {
-  generateReport({
-    company: companyName,
-    industry,
-    country,
-    product: productName,
-    // 💡 Convert strings to numbers to clear the red lines and stop the crash
-    totalEmission: Number(totalEmission) || 0,
-    materialEmission: Number(materialEmission) || 0,
-    transportEmission: Number(transportEmission) || 0,
-    recommendations: report?.recommendations ?? [],
-    // 💡 Pass the missing required date field
-    dateGenerated: new Date().toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric"
-    }),
-  });
-}}
-  className="bg-green-600 hover:bg-green-700 px-8 py-4 rounded-xl font-bold text-lg transition"
->
-  Download Professional Report
-</button>
 
+
+   <button
+  onClick={async () => {
+
+    const paymentResponse = await fetch("/api/checkout", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        reportId: reportId,
+      }),
+    });
+
+    const paymentData = await paymentResponse.json();
+
+    if (paymentData.url) {
+      window.location.href = paymentData.url;
+      return;
+    }
+
+  }}
+className="
+mt-8
+rounded-xl
+bg-yellow-500
+px-8
+py-4
+font-bold
+text-lg
+text-slate-950
+hover:bg-yellow-400
+transition
+shadow-lg
+"
+>
+  🔒 Unlock Professional Report
+</button>
     <p className="text-gray-500 text-sm mt-4">
       You're signed in and can unlock the professional report.
     </p>

@@ -8,21 +8,29 @@ import {
   SignInButton,
   UserButton,
   Show,
+  useUser,
 } from "@clerk/nextjs";
 
 export default function Navbar() {
   const pathname = usePathname();
+  const { isSignedIn } = useUser();
   const [isOpen, setIsOpen] = useState(false);
 
   // Consolidated global navigation menu items across all routes
- const navLinks = [
-  { name: 'Home', href: '/' },
-  { name: 'Features', href: '/#features' },
-  { name: 'Methodology', href: '/#methodology' },
-  { name: 'Assessment', href: '/assessment' },
-  { name: 'Contact', href: '/contact' },
+const publicLinks = [
+  { name: "Home", href: "/" },
+  { name: "Features", href: "/#features" },
+  { name: "Methodology", href: "/#methodology" },
+  { name: "Contact", href: "/contact" },
 ];
 
+const appLinks = [
+  { name: "Reports", href: "/dashboard" },
+  { name: "New Assessment", href: "/assessment" },
+  { name: "Company Profile", href: "/dashboard/profile" },
+];
+
+const navLinks = isSignedIn ? appLinks : publicLinks;
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 border-b border-slate-900/80 bg-slate-950/70 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -45,15 +53,15 @@ export default function Navbar() {
               {navLinks.map((link) => {
                 const isActive = pathname === link.href;
                 return (
-                 <a
+                <Link
   key={link.name}
   href={link.href}
   className={`text-sm font-medium transition-colors hover:text-white ${
-    isActive ? 'text-emerald-400 font-semibold' : 'text-slate-400'
+    isActive ? "text-emerald-400 font-semibold" : "text-slate-400"
   }`}
 >
   {link.name}
-</a>
+</Link>
                 );
               })}
             </div>
@@ -73,13 +81,18 @@ export default function Navbar() {
 <UserButton />
 </Show>
               
-              <Link 
-                href="/assessment" 
-                className="group flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs hover:bg-emerald-300 transition-colors shadow-lg shadow-emerald-500/5"
-              >
-                <span>Start Free</span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-              </Link>
+              {(!isSignedIn || pathname !== "/assessment") && (
+  <Link
+    href={isSignedIn ? "/assessment" : "/"}
+    className="group flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs hover:bg-emerald-300 transition-colors shadow-lg shadow-emerald-500/5"
+  >
+    <span>
+      {isSignedIn ? "+ New Assessment" : "Start Free"}
+    </span>
+
+    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+  </Link>
+)}
             </div>
           </div>
 
@@ -100,7 +113,9 @@ export default function Navbar() {
       {isOpen && (
         <div className="md:hidden border-b border-slate-900 bg-slate-950 px-4 pt-2 pb-6 space-y-1.5 animate-in fade-in slide-in-from-top-4 duration-200">
           {navLinks.map((link) => {
-            const isActive = pathname === link.href;
+            const isActive =
+  pathname === link.href ||
+  (link.href !== "/" && pathname.startsWith(link.href));
             return (
               <Link
                 key={link.name}
@@ -133,14 +148,19 @@ export default function Navbar() {
     <UserButton />
   </div>
 </Show>
-            <Link
-              href="/assessment"
-              onClick={() => setIsOpen(false)}
-              className="flex w-full items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-400 text-slate-950 font-bold text-sm"
-            >
-              <span>Start Free</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+           {(!isSignedIn || pathname !== "/assessment") && (
+  <Link
+    href={isSignedIn ? "/assessment" : "/"}
+    onClick={() => setIsOpen(false)}
+    className="flex w-full items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-400 text-slate-950 font-bold text-sm"
+  >
+    <span>
+      {isSignedIn ? "+ New Assessment" : "Start Free"}
+    </span>
+
+    <ArrowRight className="w-4 h-4" />
+  </Link>
+)}
           </div>
         </div>
       )}

@@ -4,7 +4,7 @@ import en from "i18n-iso-countries/langs/en.json";
 countries.registerLocale(en);
 
 export const countriesList = Object.entries(
-  countries.getNames("en", { select: "official" })
+   countries.getNames("en")
 ).map(([code, name]) => ({
   value: name,
   label: name,

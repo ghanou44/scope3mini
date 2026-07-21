@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
+import Link from "next/link";
+import LayoutShell from "@/components/LayoutShell";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -33,44 +35,9 @@ export default function RootLayout({
 
   <ClerkProvider>
 
-    {children}
-
-    <footer className="border-t border-slate-700 mt-16">
-      <div className="max-w-7xl mx-auto px-6 py-8 flex flex-col md:flex-row items-center justify-between gap-4">
-
-        <p className="text-gray-400 text-sm">
-          © 2026 Scope3 Mini • Built by Ghanou
-        </p>
-
-        <div className="flex gap-6 text-sm">
-
-          <a
-            href="/contact"
-            className="text-gray-400 hover:text-green-400 transition"
-          >
-            Contact
-          </a>
-
-          <a
-            href="mailto:kherachighanou@gmail.com"
-            className="text-gray-400 hover:text-green-400 transition"
-          >
-            Email
-          </a>
-
-          <a
-            href="https://t.me/ghanou44"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-gray-400 hover:text-green-400 transition"
-          >
-            Telegram
-          </a>
-
-        </div>
-
-      </div>
-    </footer>
+   <LayoutShell>
+  {children}
+</LayoutShell>
 
   </ClerkProvider>
 

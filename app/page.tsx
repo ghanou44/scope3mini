@@ -359,7 +359,7 @@ export default function LandingPage() {
             <div className="flex gap-4">
               <a href="#why-us" className="hover:text-slate-300 transition-colors">Why Us</a>
               <a href="#features" className="hover:text-slate-300 transition-colors">Features</a>
-              <a href="/assessment" className="hover:text-slate-300 transition-colors">App</a>
+              <a href="/dashboard" className="hover:text-slate-300 transition-colors">My Reports</a>
             </div>
             <span>&copy; {new Date().getFullYear()} Scope3 Mini. Intelligence Reporting.</span>
           </div>
