@@ -31,21 +31,47 @@ export async function POST(req: Request) {
 
     const payload = JSON.parse(rawBody);
 
+    console.log(JSON.stringify(payload, null, 2));
+
     console.log("LEMON EVENT:", payload.meta.event_name);
 
-    if (payload.meta.event_name === "order_created") {
-      const reportId =
-        payload.meta.custom_data?.report_id;
+   if (payload.meta.event_name === "order_created") {
 
-      if (reportId) {
-        await supabase
-          .from("reports")
-          .update({
-            payment_status: "paid",
-          })
-          .eq("id", reportId);
-      }
-    }
+  const userId = payload.meta.custom_data?.user_id;
+
+  const variantId =
+    payload.data.attributes.first_order_item.variant_id;
+
+  if (!userId) {
+    return NextResponse.json(
+      { error: "Missing user id" },
+      { status: 400 }
+    );
+  }
+
+  let creditsToAdd = 0;
+
+  if (variantId === 1933281) {
+    creditsToAdd = 1;
+  } else if (variantId === 1936469) {
+    creditsToAdd = 3;
+  } else if (variantId === 1936472) {
+    creditsToAdd = 10;
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("credits")
+    .eq("user_id", userId)
+    .single();
+
+  await supabase
+    .from("profiles")
+    .update({
+      credits: (profile?.credits ?? 0) + creditsToAdd,
+    })
+    .eq("user_id", userId);
+}
 
     return NextResponse.json({ received: true });
 

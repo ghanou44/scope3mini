@@ -38,6 +38,15 @@ export default async function ReportPage({
   .eq("id", id)
   .maybeSingle();
 
+  const { data: profile } = await supabase
+  .from("profiles")
+  .select("credits, plan")
+  .eq("user_id", user?.id)
+  .single();
+
+console.log(profile);
+console.log("PROFILE:", profile);
+
 if (error || !report) {
   return (
     <div className="min-h-screen bg-red-500 flex items-center justify-center">
@@ -158,14 +167,14 @@ console.log({
   </div>
 
 <div className="mt-8 flex justify-center">
-  {report.payment_status === "paid" ? (
+  {profile?.credits > 0 ? (
     <DownloadReportButton report={report} />
   ) : (
-
-
-<UnlockReportButton reportId={String(report.id)} />
-
-
+    <Link href="/pricing">
+      <button className="rounded-xl bg-emerald-500 hover:bg-emerald-600 px-8 py-4 font-bold text-white transition">
+        💳 Buy Report Credits
+      </button>
+    </Link>
   )}
 </div>
 

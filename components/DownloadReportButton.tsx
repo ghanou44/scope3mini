@@ -117,7 +117,7 @@ dynamicRecommendations: Array.isArray(report.recommendations)
   return (
     <button
       onClick={handleDownload}
-      className="mt-8 rounded-xl bg-emerald-500 px-6 py-3 font-semibold text-slate-950 hover:bg-emerald-400 transition"
+      className="mt-8 rounded-xl bg-slate-900 px-6 py-3 font-semibold text-white hover:bg-slate-800 transition"
     >
       📄 Download Professional PDF
     </button>

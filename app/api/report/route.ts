@@ -1,10 +1,56 @@
 import { generateFullReportPdf } from "@/lib/generateReport";
+import { currentUser } from "@clerk/nextjs/server";
+import { supabase } from "@/lib/supabase";
 
 export async function POST(req: Request) {
   try {
 
     console.log("1. API called");
 
+const user = await currentUser();
+
+if (!user) {
+  return Response.json(
+    { error: "Unauthorized" },
+    { status: 401 }
+  );
+}
+
+const { data: profile, error: profileError } = await supabase
+  .from("profiles")
+  .select("credits")
+  .eq("user_id", user.id)
+  .single();
+
+if (profileError || !profile) {
+  return Response.json(
+    { error: "Profile not found" },
+    { status: 404 }
+  );
+}
+
+if (profile.credits <= 0) {
+  return Response.json(
+    { error: "No report credits remaining" },
+    { status: 403 }
+  );
+}
+
+const { error: updateError } = await supabase
+  .from("profiles")
+  .update({
+    credits: profile.credits - 1,
+  })
+  .eq("user_id", user.id);
+
+if (updateError) {
+  return Response.json(
+    { error: "Failed to deduct credit" },
+    { status: 500 }
+  );
+}
+
+console.log("Remaining credits:", profile.credits - 1);
     
 
     const data = await req.json();
