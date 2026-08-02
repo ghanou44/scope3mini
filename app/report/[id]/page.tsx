@@ -1,12 +1,11 @@
+import { currentUser } from "@clerk/nextjs/server";
+import { supabase } from "@/lib/supabase";
 import { notFound } from "next/navigation";
+import EmissionChart from "@/components/EmissionChart";
 
-import { createClient } from "@supabase/supabase-js";
-import VerificationBackground from "@/components/VerificationBackground";
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+import Background from "@/components/Background";
+import Navbar from "@/components/Navbar";
+import DownloadReportButton from "@/components/DownloadReportButton";
 
 export default async function ReportPage({
   params,
@@ -15,301 +14,376 @@ export default async function ReportPage({
 }) {
   const { id } = await params;
 
-  const { data: report, error } = await supabase
+  const user = await currentUser();
+
+  if (!user) {
+  throw new Error("NO USER");
+}
+
+  const { data: report } = await supabase
     .from("reports")
     .select("*")
     .eq("report_id", id)
+    .eq("user_id", user.id)
     .single();
 
- console.log("Supabase error:", error);
-console.log("Report:", report);
-
-if (error || !report) {
-  return (
-    <main className="min-h-screen bg-slate-950 flex items-center justify-center px-6">
-      <div className="max-w-md text-center">
-
-        <div className="text-6xl mb-6">
-          ❌
-        </div>
-
-        <h1 className="text-3xl font-bold text-white mb-3">
-          Certificate Not Found
-        </h1>
-
-        <p className="text-gray-400">
-          This verification link does not match any
-          Scope3Mini certificate stored in our database.
-        </p>
-
-        <p className="text-gray-500 text-sm mt-6">
-          Please check the QR code or contact the certificate owner.
-        </p>
-
-      </div>
-    </main>
-  );
+ if (!report) {
+  throw new Error("REPORT NOT FOUND");
 }
 
- return (
-  <main className="relative min-h-screen overflow-hidden">
+  return (
+    <main className="relative min-h-screen">
+      <Background />
+      <Navbar />
 
-    <VerificationBackground />
-
-    <div className="relative z-10 max-w-4xl mx-auto px-6 py-16">
-
-      <div className="text-center mb-10">
-
-        <h1 className="text-5xl font-bold text-white">
-          Scope3Mini
-        </h1>
-
-        <p className="text-gray-300 mt-3 text-lg">
-          Product Carbon Footprint Verification
-        </p>
-
-      </div>
+      <div className="relative z-10 max-w-6xl mx-auto px-6 py-32 space-y-8">
 
 
-      <div className="
-        bg-slate-900/70
-        backdrop-blur-xl
-        border border-white/10
-        rounded-3xl
-        p-10
-        shadow-2xl
-        text-white
-      ">
+      
 
+        {/* HEADER */}
 
-       <div className="text-center mb-10">
+        <div className="bg-slate-800 rounded-2xl p-10 text-center shadow-xl">
+          <h1 className="text-5xl font-bold text-white">
+            Professional Carbon Report
+          </h1>
+          <p className="text-2xl text-white font-semibold mt-6">
+  {report.company_name}
+</p>
 
- 
+<p className="text-gray-400 text-lg mt-1">
+  {report.product_name}
+</p>
 
+          <p className="text-gray-400 mt-3 text-xl">
+            Product Carbon Footprint Assessment
+          </p>
 
-    <div className="flex justify-center mb-8">
-  <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full bg-emerald-500/20 border border-emerald-500/40">
+          <div className="mt-10 grid md:grid-cols-2 gap-8">
 
-    <div className="w-4 h-4 rounded-full bg-emerald-400 animate-pulse"></div>
+  <div className="bg-slate-900 rounded-2xl p-8 border border-emerald-500/20">
 
-    <span className="text-emerald-300 font-bold tracking-wider">
-      VERIFIED CERTIFICATE
-    </span>
+    <p className="text-gray-400 uppercase tracking-widest text-sm">
+      Sustainability Rating
+    </p>
+
+    <div className="mt-4 text-7xl font-black text-emerald-400">
+      {report.rating}
+    </div>
+
+  </div>
+
+  <div className="bg-slate-900 rounded-2xl p-8 border border-green-500/20">
+
+    <p className="text-gray-400 uppercase tracking-widest text-sm">
+      Product Carbon Footprint
+    </p>
+
+    <div className="mt-4 text-6xl font-black text-green-400">
+      {report.total_emission} kg CO₂e
+    </div>
 
   </div>
 
 </div>
 
-  </div>
+          <div className="mt-10">
+            <DownloadReportButton report={report} />
+          </div>
+        </div>
 
-  <h2 className="text-4xl font-bold mt-8">
-    {report.product_name}
+
+
+   {/* COMPANY */}
+
+        <div className="bg-slate-800 rounded-2xl p-8 shadow-xl">
+          <h2 className="text-2xl font-bold text-white mb-6">
+            Product Information
+          </h2>
+
+          <div className="grid md:grid-cols-2 gap-8">
+
+            <div>
+              <p className="text-gray-400">Company</p>
+              <p className="text-xl text-white">
+                {report.company_name}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-gray-400">Product</p>
+              <p className="text-xl text-white">
+                {report.product_name}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-gray-400">Country</p>
+              <p className="text-xl text-white">
+                {report.country}
+              </p>
+            </div>
+
+           <div>
+  <p className="text-gray-400">Assessment Date</p>
+
+  <p className="text-xl text-white">
+    {new Date(report.created_at).toLocaleDateString()}
+  </p>
+</div>
+
+          </div>
+        </div>
+
+
+
+<div className="bg-slate-800 rounded-2xl p-8 shadow-xl">
+
+  <h2 className="text-2xl font-bold text-white mb-6">
+    Executive Summary
   </h2>
 
- <p className="text-gray-400 mt-3">
-  Product Carbon Footprint Verification
-</p>
+  <p className="text-gray-300 leading-8">
+    This Product Carbon Footprint (PCF) assessment was generated using
+    Scope3Mini's carbon estimation methodology based on packaging
+    materials and transportation emissions.
 
-<div className="mt-6 rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-5">
+    The calculated footprint for this product is
 
-  <p className="text-emerald-300 font-semibold">
-    ✔ This certificate matches a report stored in the Scope3Mini verification database.
+    <span className="font-bold text-green-400">
+      {" "} {report.total_emission} kg CO₂e
+    </span>
+
+    , resulting in an overall sustainability rating of
+
+    <span className="font-bold text-emerald-400">
+      {" "} {report.rating}
+    </span>.
+
+    This report helps organizations understand their environmental impact
+    and identify practical opportunities to reduce lifecycle emissions.
   </p>
 
 </div>
 
-</div>
 
 
+{/* METHODOLOGY */}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-12">
+<div className="bg-slate-800 rounded-2xl p-8 shadow-xl">
 
+  <h2 className="text-2xl font-bold text-white mb-6">
+    Assessment Methodology
+  </h2>
 
-          <div className="bg-slate-800 rounded-xl p-5">
-            <p className="text-gray-400">
-              Company
-            </p>
-            <p className="text-xl font-bold mt-2">
-              {report.company_name}
-            </p>
-          </div>
+  <div className="space-y-5 text-gray-300 leading-8">
 
-
-          <div className="bg-slate-800 rounded-xl p-5">
-            <p className="text-gray-400">
-              Country
-            </p>
-            <p className="text-xl font-bold mt-2">
-              {report.country}
-            </p>
-          </div>
-
-
-          <div className="bg-slate-800 rounded-xl p-5">
-            <p className="text-gray-400">
-              Carbon Footprint
-            </p>
-
-            <p className="text-3xl font-bold text-green-400 mt-2">
-              {report.total_emission} kg CO₂e
-            </p>
-          </div>
-
-
-         <div className="bg-slate-800 rounded-xl p-8 text-center">
-
-    <p className="text-gray-400 uppercase tracking-widest">
-        Sustainability Rating
+    <p>
+      This assessment estimates the Product Carbon Footprint (PCF)
+      by evaluating packaging material emissions together with
+      transportation emissions across the product supply chain.
     </p>
 
-    <div
-  className={`mt-5 text-7xl font-extrabold
-    ${
-      report.rating === "A+"
-        ? "text-emerald-400"
-        : report.rating === "A"
-        ? "text-green-400"
-        : report.rating === "B"
-        ? "text-lime-400"
-        : report.rating === "C"
-        ? "text-yellow-400"
-        : report.rating === "D"
-        ? "text-orange-400"
-        : "text-red-500"
-    }
-  `}
->
-  {report.rating}
-</div>
+    <p>
+      Packaging emissions are calculated using material-specific
+      emission factors, while transportation emissions are estimated
+      using transport method and shipping distance.
+    </p>
+
+    <p>
+      Results are expressed as kilograms of carbon dioxide equivalent
+      (kg CO₂e) following internationally recognized carbon accounting
+      practices.
+    </p>
+
+  </div>
 
 </div>
 
 
-<div className="mt-10 col-span-2">
-  <h3 className="text-2xl font-bold text-center mb-6">
-    Emissions Breakdown
-  </h3>
+{/* STANDARDS */}
 
- <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div className="bg-slate-800 rounded-2xl p-8 shadow-xl">
 
-    <div className="bg-slate-800 rounded-xl p-8 text-center w-full">
-      <p className="text-gray-400">
-        📦 Packaging
-      </p>
+  <h2 className="text-2xl font-bold text-white mb-6">
+    Standards & References
+  </h2>
 
-      <p className="text-3xl font-bold text-green-400 mt-2">
-        {report.material} • {report.weight} g
+  <div className="grid md:grid-cols-3 gap-8">
+
+    <div className="bg-slate-900 rounded-xl p-8">
+      <h3 className="text-green-400 font-bold text-lg">
+        GHG Protocol
+      </h3>
+
+      <p className="text-gray-400 mt-3">
+        Product Carbon Footprint accounting methodology.
       </p>
     </div>
 
-    <div className="bg-slate-800 rounded-xl p-6 text-center">
-      <p className="text-gray-400">
-        🚚 Transport
-      </p>
+    <div className="bg-slate-900 rounded-xl p-8">
+      <h3 className="text-blue-400 font-bold text-lg">
+        DEFRA
+      </h3>
 
-      <p className="text-3xl font-bold text-blue-400 mt-2">
-        {report.transport} • {report.distance} km
+      <p className="text-gray-400 mt-3">
+        Government greenhouse gas conversion factors.
+      </p>
+    </div>
+
+    <div className="bg-slate-900 rounded-xl p-8">
+      <h3 className="text-yellow-400 font-bold text-lg">
+        EPA
+      </h3>
+
+      <p className="text-gray-400 mt-3">
+        Environmental Protection Agency emission datasets.
       </p>
     </div>
 
   </div>
+
 </div>
 
 
-        </div>
+      {/* EMISSIONS */}
 
+<div className="bg-slate-800 rounded-2xl p-8 shadow-xl">
+  <EmissionChart
+    materialEmission={report.material_emission}
+    transportEmission={report.transport_emission}
+    totalEmission={report.total_emission}
+  />
+</div>
 
-        <div className="mt-8 bg-slate-800 rounded-xl p-6">
+        {/* AI ASSESSMENT */}
 
-          <h3 className="text-xl font-bold mb-3">
-            Carbon Assessment
-          </h3>
+        <div className="bg-slate-800 rounded-2xl p-8 shadow-xl">
+          <h2 className="text-2xl font-bold text-white mb-6">
+            AI Sustainability Assessment
+          </h2>
 
-          <p className="text-gray-300 leading-7">
+          <p className="text-gray-300 whitespace-pre-line leading-8">
             {report.assessment}
           </p>
+        </div>
 
+        {/* RECOMMENDATIONS */}
+
+        <div className="bg-slate-800 rounded-2xl p-8 shadow-xl">
+          <h2 className="text-2xl font-bold text-white mb-6">
+            Recommendations
+          </h2>
+
+          <ul className="space-y-4">
+            {report.recommendations?.map(
+              (item: string, index: number) => (
+                <li
+                  key={index}
+                  className="bg-slate-900 rounded-xl p-5 text-gray-200"
+                >
+                  {item}
+                </li>
+              )
+            )}
+          </ul>
         </div>
 
 
-        <div className="mt-8 bg-slate-800 rounded-xl p-6">
+       <div className="bg-slate-800 rounded-2xl p-8 shadow-xl">
 
-  <h3 className="text-xl font-bold mb-5">
-    🎯 Recommended Actions
-  </h3>
+  <h2 className="text-2xl font-bold text-white mb-6">
+    Report Information
+  </h2>
 
-  <ul className="space-y-4">
-    {report.recommendations?.map((item: string, index: number) => (
-      <li
-        key={index}
-        className="flex gap-3 items-start"
-      >
-        <span className="text-green-400 text-xl">
-          ✓
-        </span>
+  <div className="grid md:grid-cols-3 gap-6 mb-8">
 
-        <span className="text-gray-300 leading-7">
-          {item}
-        </span>
-      </li>
-    ))}
-  </ul>
+    <div>
+      <p className="text-gray-400">Report ID</p>
+      <p className="font-mono text-sm">
+        {report.report_id}
+      </p>
+    </div>
+
+    <div>
+      <p className="text-gray-400">Generated</p>
+      <p>
+        {new Date(report.created_at).toLocaleDateString()}
+      </p>
+    </div>
+
+    <div>
+      <p className="text-gray-400">Version</p>
+      <p>Scope3Mini v1.0</p>
+    </div>
+
+  </div>
+
+  <div className="border-t border-slate-700 pt-6">
+
+    <p className="text-gray-400 text-sm leading-7">
+      This Product Carbon Footprint assessment was generated
+      automatically by the Scope3Mini Sustainability Platform
+      using internationally recognized carbon accounting
+      methodologies including GHG Protocol, DEFRA emission
+      factors and EPA environmental datasets.
+    </p>
+
+    <p className="text-center text-gray-500 text-xs mt-8">
+      © 2026 Scope3Mini • All Rights Reserved
+    </p>
+
+  </div>
 
 </div>
+<div className="bg-slate-800 rounded-2xl p-8 shadow-xl">
 
+  <h2 className="text-2xl font-bold text-white mb-6">
+    Report Information
+  </h2>
 
-<div className="mt-10 bg-slate-800 rounded-xl p-6">
+  <div className="grid md:grid-cols-3 gap-6 mb-8">
 
-  <h3 className="text-xl font-bold mb-5">
-    🔍 Verification Details
-  </h3>
-
-  <div className="space-y-4">
-
-    <div className="flex justify-between border-b border-slate-700 pb-3">
-      <span className="text-gray-400">Verification Status</span>
-      <span className="text-green-400 font-semibold">
-        ✅ Verified
-      </span>
+    <div>
+      <p className="text-gray-400">Report ID</p>
+      <p className="font-mono text-sm">
+        {report.report_id}
+      </p>
     </div>
 
-    <div className="flex justify-between border-b border-slate-700 pb-3">
-      <span className="text-gray-400">Verification Method</span>
-      <span>Scope3Mini Database</span>
+    <div>
+      <p className="text-gray-400">Generated</p>
+      <p>
+        {new Date(report.created_at).toLocaleDateString()}
+      </p>
     </div>
 
-    <div className="flex justify-between border-b border-slate-700 pb-3">
-      <span className="text-gray-400">Generated On</span>
-      <span>{new Date(report.created_at).toLocaleDateString()}</span>
+    <div>
+      <p className="text-gray-400">Version</p>
+      <p>Scope3Mini v1.0</p>
     </div>
+
+  </div>
+
+  <div className="border-t border-slate-700 pt-6">
+
+    <p className="text-gray-400 text-sm leading-7">
+      This Product Carbon Footprint assessment was generated
+      automatically by the Scope3Mini Sustainability Platform
+      using internationally recognized carbon accounting
+      methodologies including GHG Protocol, DEFRA emission
+      factors and EPA environmental datasets.
+    </p>
+
+    <p className="text-center text-gray-500 text-xs mt-8">
+      © 2026 Scope3Mini • All Rights Reserved
+    </p>
 
   </div>
 
 </div>
 
-
-        <div className="mt-8 pt-6 border-t border-slate-700 text-center">
-
-          <p className="text-gray-400 text-sm">
-            Verification ID
-          </p>
-
-          <p className="font-mono mt-2 text-sm">
-            {report.report_id}
-          </p>
-
-
-          <p className="text-green-400 mt-6">
-            ✓ This report matches the data stored in Scope3Mini.
-          </p>
-
-        </div>
-
-
       </div>
-
-   
-
-  </main>
-);
+    </main>
+  );
 }

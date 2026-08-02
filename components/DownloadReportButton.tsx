@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 type Props = {
   report: {
     id?: string;
@@ -42,12 +44,17 @@ type Props = {
 
 export default function DownloadReportButton({ report }: Props) {
 
- const handleDownload = async () => {
+  const [loading, setLoading] = useState(false);
 
-    if (report.payment_status !== "paid") {
-      alert("Please unlock this professional report first.");
-      return;
-    }
+ const handleDownload = async () => {
+  setLoading(true);
+
+
+  if (report.payment_status !== "paid") {
+  alert("Please unlock this professional report first.");
+  setLoading(false);
+  return;
+}
 
     console.log(report);
     const res = await fetch("/api/report", {
@@ -94,9 +101,11 @@ dynamicRecommendations: Array.isArray(report.recommendations)
     
 
     if (!res.ok) {
-      console.error("PDF generation failed");
-      return;
-    }
+  console.error("PDF generation failed");
+  setLoading(false);
+  return;
+}
+
 
     const blob = await res.blob();
 
@@ -111,15 +120,38 @@ dynamicRecommendations: Array.isArray(report.recommendations)
 
     link.remove();
     window.URL.revokeObjectURL(url);
+    setLoading(false);
   };
 
 
   return (
-    <button
-      onClick={handleDownload}
-      className="mt-8 rounded-xl bg-slate-900 px-6 py-3 font-semibold text-white hover:bg-slate-800 transition"
-    >
-      📄 Download Professional PDF
-    </button>
+   <button
+  onClick={handleDownload}
+  disabled={loading}
+  className="
+    mt-8
+    w-full
+    md:w-auto
+    px-10
+    py-5
+    rounded-2xl
+    bg-gradient-to-r
+    from-emerald-500
+    to-green-600
+    hover:from-emerald-400
+    hover:to-green-500
+    text-white
+    text-lg
+    font-bold
+    shadow-xl
+    hover:shadow-green-500/30
+    transition-all
+    duration-300
+    hover:scale-105
+    disabled:opacity-60
+  "
+>
+  {loading ? "Generating PDF..." : "📄 Download Professional PDF"}
+</button>
   );
 }

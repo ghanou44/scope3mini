@@ -1,5 +1,7 @@
 "use client";
 
+
+
 interface ChartProps {
   materialEmission: number;
   transportEmission: number;

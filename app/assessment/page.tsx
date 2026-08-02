@@ -64,6 +64,14 @@ const transportOptions = [
   { value: "Rail", label: "🚆 Rail" },
 ];
 export default function Home() {
+
+const [reportUnlocked, setReportUnlocked] = useState(false);
+const [reviewUnlocked, setReviewUnlocked] = useState(false);
+
+const [assessmentType, setAssessmentType] = useState<"basic" | "professional" | null>(null);
+
+const [credits, setCredits] = useState(0);
+
   const [companyName, setCompanyName] = useState("");
   const [productName, setProductName] = useState("");
 const [industry, setIndustry] = useState("");
@@ -101,6 +109,8 @@ const { user, isSignedIn } = useUser();
       .single();
 
     if (error || !data) return;
+
+    setCredits(data.credits ?? 0);
 
     console.log(data.country);
 
@@ -207,7 +217,10 @@ const handleReportPayment = async () => {
 
 
 
-  async function handleClick() {
+  async function handleClick(type: "basic" | "professional") {
+
+setAssessmentType(type);
+
   const newErrors = {
     companyName: "",
     productName: "",
@@ -269,6 +282,14 @@ const handleReportPayment = async () => {
   }
 
 setLoading(true);
+
+
+if (type === "professional" && isSignedIn && credits <= 0) {
+  alert("You don't have any report credits.");
+  return;
+}
+
+
 setResult("");
 
 try {
@@ -280,8 +301,10 @@ setReportId(newReportId);
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
+  body: JSON.stringify({
+  reportId: newReportId,
   companyName,
+  productName,
   country,
   industry,
   material,
@@ -319,11 +342,6 @@ setReport({
 });
 
 
-setResult(true);
-setTotalEmission(data.totalEmission);
-setMaterialEmission(data.materialEmission);
-setTransportEmission(data.transportEmission);
-
 console.log(data);
 console.log(data.rating);
 
@@ -352,9 +370,48 @@ transport_emission: data.transportEmission,
 payment_status: "paid",
 payment_id: null,
 
+report_unlocked: false,
+review_unlocked: false,
+
 
   },
 ]);
+
+
+
+setReportUnlocked(false);
+setReviewUnlocked(false);
+
+
+
+setResult(true);
+setTotalEmission(data.totalEmission);
+setMaterialEmission(data.materialEmission);
+setTransportEmission(data.transportEmission);
+
+
+if (type === "professional") {
+  router.push(`/report/${newReportId}`);
+} else {
+  router.push(`/review/${newReportId}`);
+}
+
+
+
+
+if (type === "professional" && user) {
+  const newCredits = credits - 1;
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({ credits: newCredits })
+    .eq("user_id", user.id);
+
+  if (!error) {
+    setCredits(newCredits);
+  }
+}
+
 
 // Go to the dashboard after a successful analysis
 // router.push("/dashboard");
@@ -371,7 +428,7 @@ payment_id: null,
     backgroundColor: "#f1f5f9",
     borderRadius: 12,
     minHeight: 58,
-    borderColor: state.isFocused ? "#2563eb" : "#cbd5e1",
+    borderColor: state.isFocused ? "#2563eb" : "#3e4856",
     boxShadow: "none",
     "&:hover": {
       borderColor: "#2563eb",
@@ -441,13 +498,27 @@ const pieData = {
     <Navbar />
       <div className="max-w-5xl mx-auto px-6 pt-40 pb-16">
 
-        <h1 className="text-6xl font-bold text-white mb-4">
-          Scope3 Mini
-        </h1>
+       <div className="flex items-start justify-between mb-6">
+  <div>
+    <h1 className="text-6xl font-bold text-white">
+      Scope3 Mini
+    </h1>
 
-        <p className="text-xl text-gray-300 mb-2">
-  Packaging Carbon Footprint Calculator
-</p>
+    <p className="text-xl text-gray-300 mt-2">
+      Packaging Carbon Footprint Calculator
+    </p>
+  </div>
+
+  <div className="rounded-xl border border-emerald-500/30 bg-slate-900/80 px-5 py-3 text-right shadow-lg">
+    <p className="text-xs uppercase tracking-wider text-slate-400">
+      Available Credits
+    </p>
+
+    <p className="text-3xl font-bold text-emerald-400">
+      🪙 {credits}
+    </p>
+  </div>
+</div>
 
 
 <p className="text-gray-500 mb-8">
@@ -764,35 +835,95 @@ We manufacture office furniture, employ 25 people, and deliver products across F
   </div>
 )}
 
-      <button
-  onClick={handleClick}
-  disabled={loading}
-  className="
-    w-full
-    bg-green-600
-    hover:bg-green-700
-    disabled:bg-gray-600
-    text-white
-    font-bold
-    text-lg
-    py-4
-    rounded-xl
-    shadow-lg
-    transition
-    duration-300
-    mt-8
-  "
->
-  {loading ? "⏳ Analyzing..." : "🌍 Analyze Sustainability"}
-</button>
+     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-10">
+
+  {/* BASIC */}
+
+  <button
+    onClick={() => handleClick("basic")}
+    disabled={loading}
+    className="
+      group
+      rounded-2xl
+      border border-blue-500/30
+      bg-gradient-to-br from-blue-600 to-blue-700
+      hover:from-blue-500 hover:to-blue-600
+      p-6 text-left text-white shadow-xl
+      transition-all duration-300 hover:scale-[1.02]
+      disabled:opacity-60
+    "
+  >
+    <div className="text-3xl mb-4">📄</div>
+
+    <h3 className="text-2xl font-bold">
+      Basic Assessment
+    </h3>
+
+    <p className="text-blue-100 mt-2">
+      Instant carbon footprint estimate
+    </p>
+
+    <div className="mt-5 inline-flex items-center rounded-full bg-white/15 px-4 py-2 text-sm font-semibold">
+      Free • 0 Credits
+    </div>
+  </button>
+
+  {/* PROFESSIONAL */}
+
+  <button
+    onClick={() => handleClick("professional")}
+    disabled={loading || (isSignedIn && credits <= 0)}
+    className="
+      group
+      rounded-2xl
+      border border-emerald-500/30
+      bg-gradient-to-br from-emerald-500 to-green-600
+      hover:from-emerald-400 hover:to-green-500
+      p-6 text-left text-white shadow-xl
+      transition-all duration-300 hover:scale-[1.02]
+      disabled:opacity-60 disabled:cursor-not-allowed
+    "
+  >
+    <div className="flex items-start justify-between">
+      <div className="text-3xl">⭐</div>
+
+      <span className="rounded-full bg-black/20 px-3 py-1 text-xs font-bold tracking-wide">
+        PREMIUM
+      </span>
+    </div>
+
+    <h3 className="text-2xl font-bold mt-4">
+      Professional Assessment
+    </h3>
+
+    <p className="text-emerald-50 mt-2">
+      Full executive report, methodology and recommendations
+    </p>
+
+    <div className="mt-5 flex items-center justify-between">
+      <span className="inline-flex items-center rounded-full bg-white/15 px-4 py-2 text-sm font-semibold">
+        1 Credit
+      </span>
+
+      <span className="text-sm font-semibold">
+        {isSignedIn ? `${credits} credits left` : "Sign in required"}
+      </span>
+    </div>
+  </button>
+
+</div>
+
+<p className="text-center text-sm text-gray-400 mt-4">
+  The professional assessment includes a downloadable PDF report and advanced sustainability insights.
+</p>
+
+
         {loading && (
   <p className="mt-6 text-gray-300">
     ⏳ Analyzing...
   </p>
 )}
-{result && (() => {
-
-  return (
+{result && (
     <div className="mt-8 rounded-xl bg-slate-800 p-6 text-white shadow-lg">
     
 
@@ -958,148 +1089,24 @@ We manufacture office furniture, employ 25 people, and deliver products across F
 
 </div>
 
-      <div className="border-t border-slate-700 pt-6 text-left">
-       
-    
-      <div className="mb-8">
-       <div className="bg-slate-700 rounded-xl p-6 border-l-4 border-green-500">
-  <p className="text-gray-300 leading-8 text-lg">
-    {report?.assessment}
-  </p>
-</div>
-<div className="mt-8">
-  <h3 className="text-xl font-bold text-blue-400 mb-3">
-    🎯 Recommended Actions
-  </h3>
+      
 
-  <ul className="space-y-3">
-  {report?.recommendations?.map((item: string, index: number) => (
-    <li
-      key={index}
-      className="flex items-start gap-3 bg-slate-700 rounded-xl p-4"
-    >
-      <span className="text-green-400 text-xl">✓</span>
+<div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
 
-      <span className="text-gray-300 break-words leading-7">
-  {item.replace(/\*\*/g, "")}
-</span>
-    </li>
-  ))}
-</ul>
-</div>
-    </div>
-    <div className="mt-10 rounded-2xl border border-yellow-500 bg-slate-900 p-8 text-center">
-
-  <h2 className="text-3xl font-bold text-white mb-4">
-    📄 Professional Carbon Footprint Report
-  </h2>
-
-  <p className="text-gray-400 max-w-xl mx-auto mb-8">
-    Download a professionally formatted PDF report with your company branding,
-    emissions breakdown, sustainability assessment, recommendations and a
-    shareable verification page.
-  </p>
-
-  <div className="bg-slate-800 rounded-xl p-6 mb-8">
-
-    <div className="flex justify-between py-2 border-b border-slate-700">
-      <span>Professional PDF Report</span>
-      <span>✅</span>
-    </div>
-
-    <div className="flex justify-between py-2 border-b border-slate-700">
-      <span>Company Branding</span>
-      <span>✅</span>
-    </div>
-
-    <div className="flex justify-between py-2 border-b border-slate-700">
-      <span>AI Sustainability Analysis</span>
-      <span>✅</span>
-    </div>
-
-    <div className="flex justify-between py-2 border-b border-slate-700">
-      <span>Shareable Report Link</span>
-      <span>✅</span>
-    </div>
-
-    <div className="flex justify-between py-2">
-      <span>Official Scope3 Mini Certificate</span>
-      <span>✅</span>
-    </div>
-
-  </div>
-
- {isSignedIn ? (
-  <>
-
-
-   <button
-  onClick={async () => {
-
-    const paymentResponse = await fetch("/api/checkout", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        reportId: reportId,
-      }),
-    });
-
-    const paymentData = await paymentResponse.json();
-
-    if (paymentData.url) {
-      window.location.href = paymentData.url;
-      return;
-    }
-
-  }}
-className="
-mt-8
-rounded-xl
-bg-yellow-500
-px-8
-py-4
-font-bold
-text-lg
-text-slate-950
-hover:bg-yellow-400
-transition
-shadow-lg
-"
+ <button
+  onClick={() => router.push(`/report/${reportId}`)}
+  className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-xl transition"
 >
   🔒 Unlock Professional Report
 </button>
-    <p className="text-gray-500 text-sm mt-4">
-      You're signed in and can unlock the professional report.
-    </p>
-  </>
-) : (
-  <>
-    <SignInButton mode="modal">
-      <button
-        className="bg-green-600 hover:bg-green-700 px-8 py-4 rounded-xl font-bold text-lg transition"
-      >
-        Sign in to Unlock Report
-      </button>
-    </SignInButton>
-
-    <p className="text-gray-500 text-sm mt-4">
-      Create an account to download your professional report.
-    </p>
-  </>
-)}
-
 </div>
-      </div>
 
-      <div className="mt-8 border-t border-slate-700 pt-6 text-center text-gray-400 text-sm">
-  © 2026 <strong>Scope3 Mini</strong> • product Carbon Footprint Assessment
+<div className="mt-8 border-t border-slate-700 pt-6 text-center text-gray-400 text-sm">
+  © 2026 <strong>Scope3 Mini</strong> • Product Carbon Footprint Assessment
 </div>
 
     </div>
-  );
-})()}
+)}
         </div>
       </div>
     </main>

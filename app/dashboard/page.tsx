@@ -16,6 +16,12 @@ searchParams: Promise<{
 }) {
   const user = await currentUser();
 
+  const { data: profile } = await supabase
+  .from("profiles")
+  .select("credits")
+  .eq("user_id", user?.id)
+  .single();
+
  const {
   search = "",
   rating = "",
@@ -107,17 +113,31 @@ else if (averageScore > 0) averageRating = "D";
 
      
       {/* Header */}
-      <header className="border-b border-slate-800">
-        <div className="max-w-7xl mx-auto px-8 py-8">
-        <h1 className="text-4xl font-bold">
-  Reports
-</h1>
+    <header className="border-b border-slate-800">
+  <div className="max-w-7xl mx-auto px-8 py-8 flex items-center justify-between">
 
-          <p className="text-slate-400 mt-2">
-         Manage all your carbon footprint reports. {user?.firstName || "User"}
-          </p>
-        </div>
-      </header>
+    <div>
+      <h1 className="text-4xl font-bold">
+        Reports
+      </h1>
+
+      <p className="text-slate-400 mt-2">
+        Manage all your carbon footprint reports. {user?.firstName || "User"}
+      </p>
+    </div>
+
+    <div className="rounded-2xl border border-emerald-500/30 bg-slate-900 px-6 py-4">
+      <p className="text-slate-400 text-sm">
+        Available Credits
+      </p>
+
+      <h2 className="text-3xl font-bold text-emerald-400">
+        🪙 {profile?.credits ?? 0}
+      </h2>
+    </div>
+
+  </div>
+</header>
 
       <div className="max-w-7xl mx-auto p-8">
 
